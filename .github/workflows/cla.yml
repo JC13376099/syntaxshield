@@ -1,0 +1,38 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Blocks pull requests whose commit authors have not signed the CLA (docs/CLA.md).
+name: cla
+on:
+  pull_request_target:
+    types: [opened, synchronize, reopened]
+permissions:
+  contents: read
+  pull-requests: read
+jobs:
+  cla:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check signatures
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          PR: ${{ github.event.pull_request.number }}
+          OWNER: ${{ github.repository_owner }}
+        run: |
+          set -euo pipefail
+          # Read the signature list from the base branch (never from the PR head).
+          gh api "repos/$REPO/contents/.github/cla-signatures.json?ref=${{ github.event.pull_request.base.ref }}" \
+            --jq '.content' | base64 -d > signatures.json
+          authors=$(gh api "repos/$REPO/pulls/$PR/commits" --paginate --jq '.[].author.login // "unknown"' | sort -u)
+          missing=""
+          for a in $authors; do
+            [ "$a" = "$OWNER" ] && continue
+            [ "$a" = "dependabot[bot]" ] && continue
+            if ! jq -e --arg a "$a" '.signatures | index($a)' signatures.json >/dev/null; then
+              missing="$missing $a"
+            fi
+          done
+          if [ -n "$missing" ]; then
+            echo "::error::CLA not signed by:$missing. See CONTRIBUTING.md."
+            exit 1
+          fi
+          echo "All commit authors have signed the CLA."

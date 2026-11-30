@@ -1,0 +1,21 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="en"><head><meta charset="utf-8"><title>Anti-adblock test</title>
+<script>
+  // Pattern 1: page reads a property that a scriptlet aborts (abort-on-property-read).
+  window.__ssResults = {};
+  try { window.__ssResults.abortRead = typeof window.adblockDetector === 'undefined' ? 'missing' : 'present'; }
+  catch (e) { window.__ssResults.abortRead = 'aborted'; }
+  // Pattern 2: set-constant target.
+  window.__ssResults.constant = String(window.canRunAds);
+  // Pattern 3: timer-based detection (no-setTimeout-if).
+  setTimeout(function adblockCheck() { document.body.dataset.timerFired = '1'; }, 10);
+  // Pattern 4: fetch bait (prevent-fetch).
+  fetch('/ads/bait.js').then(r => { document.body.dataset.fetchStatus = String(r.status); r.text().then(t => document.body.dataset.fetchBody = t); }, () => { document.body.dataset.fetchStatus = 'error'; });
+  // Pattern 5: JSON with ad payload (json-prune).
+  window.__ssResults.json = JSON.stringify(JSON.parse('{"content":"ok","adPlacements":[1,2]}'));
+</script>
+</head><body>
+<div class="adsbox ad-banner" id="bait" style="height:10px">bait</div>
+<p id="content">Anti-adblock test page</p>
+</body></html>
