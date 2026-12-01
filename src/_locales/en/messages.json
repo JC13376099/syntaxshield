@@ -586,5 +586,28 @@
   },
   "optSyncUnavailable": {
     "message": "This browser offers no sync for extensions."
+  },
+  "list_video_antiadblock": {
+    "message": "Video and anti-adblock (SyntaxShield)"
+  },
+  "popupRaiseMode": {
+    "message": "Raise mode"
+  },
+  "popupPauseHere": {
+    "message": "Pause here"
+  },
+  "popupBroken": {
+    "message": "Page not working properly?"
+  },
+  "popupBrokenDone": {
+    "message": "Filter mode for this website lowered to “$M$”. The page is reloading.",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupReport": {
+    "message": "Report problem (GitHub, opens a pre-filled form)"
   }
 }

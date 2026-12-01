@@ -1,0 +1,10 @@
+! Title: SyntaxShield – Video und Anti-Adblock
+! SPDX-License-Identifier: GPL-3.0-or-later
+! Own rule group (M21). The quick-fix channel group "video-antiadblock" is applied first and
+! delivers fixes faster than store updates. Only well-known detector scripts are listed here;
+! site-specific fixes go through filters/project-quickfixes.txt with a test page and review.
+/blockadblock.js$script
+/fuckadblock.js$script
+/adblock-detector.js$script
+/detect-adblock.js$script
+||blockadblock.com^$script

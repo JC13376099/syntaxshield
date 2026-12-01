@@ -1,8 +1,47 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 // Isolated-world content script, registered at document_start on granted origins (M4).
-// It only announces the frame; the background injects user-origin CSS and dynamic scriptlets.
-// Kept minimal so it costs almost nothing per frame.
+// It announces the frame (the background injects user-origin CSS and dynamic scriptlets) and,
+// in the top frame, watches for well-known anti-adblock patterns for 15 s (M21 popup hint).
+// It never changes the page itself.
 
 import { ext } from '../platform/browser';
+import { isProminent, looksLikeAntiAdblockText, looksLikeDetectorScript } from '../shared/antiadblock';
 
 void ext.runtime.sendMessage({ type: 'cosmetic:ready' }).catch(() => undefined);
+
+if (window.top === window) {
+  let reported = false;
+  const report = () => {
+    if (reported) return;
+    reported = true;
+    observer?.disconnect();
+    void ext.runtime.sendMessage({ type: 'antiadblock:detected' }).catch(() => undefined);
+  };
+  const viewport = () => ({ width: innerWidth, height: innerHeight });
+  const check = (el: Element) => {
+    if (el instanceof HTMLScriptElement) {
+      if (el.src && looksLikeDetectorScript(el.src)) report();
+      return;
+    }
+    if (!(el instanceof HTMLElement)) return;
+    const text = el.innerText ?? '';
+    if (!text || !looksLikeAntiAdblockText(text)) return;
+    const s = getComputedStyle(el);
+    if (isProminent({ position: s.position, zIndex: s.zIndex }, el.getBoundingClientRect(), viewport())) report();
+  };
+  let observer: MutationObserver | null = null;
+  const start = () => {
+    for (const s of document.scripts) check(s);
+    for (const el of document.querySelectorAll('body *')) {
+      const s = getComputedStyle(el);
+      if (s.position === 'fixed' || s.position === 'sticky') check(el);
+    }
+    observer = new MutationObserver((records) => {
+      for (const r of records) for (const n of r.addedNodes) if (n instanceof Element) check(n);
+    });
+    observer.observe(document.documentElement, { childList: true, subtree: true });
+    setTimeout(() => observer?.disconnect(), 15_000);
+  };
+  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
+  else start();
+}

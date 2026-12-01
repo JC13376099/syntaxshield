@@ -23,6 +23,8 @@ export type Request =
   | { type: 'domainrule:choose'; domain: string; site: string; choice: DomainChoice }
   | { type: 'domainrule:remove'; domain: string; site: string | null }
   | { type: 'sync:get' }
+  | { type: 'antiadblock:detected' }
+  | { type: 'site:broken'; tabId: number; url: string }
   | { type: 'subs:get' }
   | { type: 'subs:add'; url: string }
   | { type: 'subs:remove'; url: string }

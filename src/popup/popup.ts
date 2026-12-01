@@ -23,7 +23,8 @@ function render(): void {
   $('host').textContent = info.host;
   // Enterprise policy lock (M19): everything that changes settings is read-only.
   $('managed').hidden = !info.locked;
-  for (const id of ['toggle', 'picker', 'grant']) ($(id) as HTMLButtonElement).disabled = info.locked;
+  for (const id of ['toggle', 'picker', 'grant', 'broken', 'aab-raise', 'aab-pause']) ($(id) as HTMLButtonElement).disabled = info.locked;
+  ($('aab-raise') as HTMLButtonElement).hidden = info.mode === 'complete';
   for (const sel of document.querySelectorAll<HTMLSelectElement>('#overview-list select')) sel.disabled = info.locked;
   const on = info.mode !== 'off';
   const toggle = $('toggle');
@@ -157,6 +158,38 @@ async function renderOverview(): Promise<void> {
 
 $('overview').addEventListener('toggle', () => {
   if (($('overview') as HTMLDetailsElement).open) void renderOverview();
+});
+
+// ---- M21 anti-adblock hint actions and S3 "page is broken" ----------------------------------
+
+const ORDER: Mode[] = ['off', 'basic', 'optimal', 'complete'];
+
+$('aab-raise').addEventListener('click', () => {
+  if (!info?.host) return;
+  const next = ORDER[Math.min(ORDER.length - 1, ORDER.indexOf(info.mode) + 1)]!;
+  const gate = modeAtLeast(next, 'optimal') && !info.hasHostAccess ? requestSiteAccess(info.host) : Promise.resolve(true);
+  void gate.then(() => setMode(next));
+});
+
+$('aab-pause').addEventListener('click', () => void setMode('off'));
+
+$('broken').addEventListener('click', () => {
+  void (async () => {
+    const forced = Number(new URLSearchParams(location.search).get('tabId'));
+    const tab = forced ? await ext.tabs.get(forced) : (await ext.tabs.query({ active: true, currentWindow: true }))[0];
+    const r = await send<{ ok: boolean; after?: Mode; reportUrl?: string | null; error?: string }>({ type: 'site:broken', tabId: tab?.id ?? -1, url: tab?.url ?? '' });
+    $('broken-area').hidden = false;
+    if (!r.ok) {
+      $('broken-result').textContent = r.error === 'locked' ? t('popupManaged') : t('popupUnsupported');
+      return;
+    }
+    const modeKey = { off: 'modeOff', basic: 'modeBasic', optimal: 'modeOptimal', complete: 'modeComplete' }[r.after!];
+    $('broken-result').textContent = t('popupBrokenDone', t(modeKey));
+    const link = $('report-link') as HTMLAnchorElement;
+    link.hidden = !r.reportUrl;
+    if (r.reportUrl) link.href = r.reportUrl;
+    await refresh();
+  })();
 });
 
 $('settings').addEventListener('click', () => {

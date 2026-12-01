@@ -18,7 +18,9 @@ const arg = (name: string) => {
 const targetArg = arg('--target') ?? 'all';
 const targets: BuildTarget[] = targetArg === 'all' ? ['chromium', 'firefox', 'safari'] : [targetArg as BuildTarget];
 const doZip = process.argv.includes('--zip');
-const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string };
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string; bugs?: { url?: string } };
+// Issue tracker for the "page is broken" link (S3); empty = link hidden.
+const reportUrl = pkg.bugs?.url?.startsWith('https://') ? pkg.bugs.url.replace(/\/?$/, '/new') : '';
 
 const BANNER = '// SPDX-License-Identifier: GPL-3.0-or-later\n// SyntaxShield – generated from the SyntaxShield source repository (see README, section Build). Not minified.';
 
@@ -64,7 +66,7 @@ async function buildTarget(target: BuildTarget): Promise<void> {
     legalComments: 'none' as const,
     logLevel: 'warning' as const,
     banner: { js: BANNER },
-    define: { __TARGET__: JSON.stringify(rulesTarget), __E2E__: JSON.stringify(target === 'chromium-test') },
+    define: { __TARGET__: JSON.stringify(rulesTarget), __E2E__: JSON.stringify(target === 'chromium-test'), __REPORT_URL__: JSON.stringify(reportUrl) },
   };
 
   await build({

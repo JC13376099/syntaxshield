@@ -6,7 +6,8 @@ import { BUILD_TARGET, ext, hasFunction } from '../platform/browser';
 import { parseFilter } from '../shared/filters/parser';
 import type { Diagnostics, Request, SiteInfo, ValidationIssue } from '../shared/messages';
 import { inRange } from '../shared/rule-ids';
-import { hostPatterns, resolveMode, sanitizeSettings, siteKey, withHostMode, type Settings } from '../shared/settings';
+import { hostPatterns, resolveMode, sanitizeSettings, siteKey, withHostMode, type Mode, type Settings } from '../shared/settings';
+import { buildReportUrl } from '../shared/report';
 import { applyAll } from './apply';
 import { injectCosmetic, injectSelector } from './cosmetic';
 import { trackerOverview } from './overview';
@@ -21,7 +22,7 @@ import {
   loadSubscriptionData, pruneSubscriptionData, refreshDueSubscriptions, refreshSubscription, scheduleSubscriptions, SUBSCRIPTIONS_ALARM,
 } from './subscriptions';
 import {
-  getDefaults, getListIndex, getTabFlag, loadApplyStatus, loadQuickfixState, loadPolicy, loadSettings, loadUserSettings, saveSettings,
+  clearTabFlag, getDefaults, getListIndex, getTabFlag, setTabFlag, loadApplyStatus, loadQuickfixState, loadPolicy, loadSettings, loadUserSettings, saveSettings,
 } from './state';
 
 const apply = () => applyAll(loadSettings);
@@ -258,6 +259,8 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
     }
     case 'cosmetic:ready': {
       if (sender.tab?.id === undefined || sender.frameId === undefined || !sender.url) return null;
+      // New top-level document: forget the anti-adblock hint of the previous page (M21).
+      if (sender.frameId === 0) await clearTabFlag(sender.tab.id, 'antiAdblock');
       await injectCosmetic(await loadSettings(), sender.tab.id, sender.frameId, sender.url);
       return null;
     }
@@ -308,6 +311,27 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       if (!FEATURES.e2eHooks) return null;
       await handleMenuClick(msg.menuItemId, await ext.tabs.get(msg.tabId));
       return { ok: true };
+    }
+    case 'antiadblock:detected':
+      if (sender.tab?.id !== undefined) await setTabFlag(sender.tab.id, 'antiAdblock');
+      return null;
+    case 'site:broken': {
+      // S3: lower the mode by one step and offer a pre-filled report link (nothing is sent).
+      if ((await loadPolicy()).lockSettings) return { ok: false, error: 'locked' };
+      const host = (() => {
+        try {
+          return siteKey(new URL(msg.url).hostname) ?? null;
+        } catch {
+          return null;
+        }
+      })();
+      if (!host) return { ok: false };
+      const before = resolveMode(await loadSettings(), host);
+      const order: Mode[] = ['off', 'basic', 'optimal', 'complete'];
+      const after = order[Math.max(0, order.indexOf(before) - 1)]!;
+      await updateSettings(withHostMode(await loadUserSettings(), host, after));
+      await ext.tabs.reload(msg.tabId).catch(() => undefined);
+      return { ok: true, before, after, reportUrl: buildReportUrl(host, before, after, ext.runtime.getManifest().version, BUILD_TARGET) };
     }
     case 'sync:get': {
       const settings = await loadUserSettings();

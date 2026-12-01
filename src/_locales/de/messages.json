@@ -586,5 +586,28 @@
   },
   "optSyncUnavailable": {
     "message": "Dieser Browser bietet keine Synchronisation für Erweiterungen."
+  },
+  "list_video_antiadblock": {
+    "message": "Video und Anti-Adblock (SyntaxShield)"
+  },
+  "popupRaiseMode": {
+    "message": "Modus erhöhen"
+  },
+  "popupPauseHere": {
+    "message": "Hier pausieren"
+  },
+  "popupBroken": {
+    "message": "Seite funktioniert nicht richtig?"
+  },
+  "popupBrokenDone": {
+    "message": "Filtermodus für diese Website auf „$M$“ gesenkt. Die Seite wird neu geladen.",
+    "placeholders": {
+      "m": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupReport": {
+    "message": "Problem melden (GitHub, öffnet vorausgefülltes Formular)"
   }
 }

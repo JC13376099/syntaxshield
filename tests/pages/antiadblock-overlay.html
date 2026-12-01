@@ -1,0 +1,14 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de"><head><meta charset="utf-8"><title>Anti-adblock overlay test</title></head><body>
+<p id="content">Artikeltext</p>
+<script>
+  setTimeout(function () {
+    var d = document.createElement('div');
+    d.id = 'aab-wall';
+    d.style.cssText = 'position:fixed;inset:0;z-index:99999;background:#fff';
+    d.textContent = 'Wir haben einen Werbeblocker erkannt. Bitte deaktiviere deinen Adblocker, um weiterzulesen.';
+    document.body.appendChild(d);
+  }, 300);
+</script>
+</body></html>

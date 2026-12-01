@@ -45,6 +45,10 @@
 
       <div id="anti-adblock" class="notice" hidden role="note">
         <p data-i18n="popupAntiAdblock"></p>
+        <div class="actions">
+          <button id="aab-raise" data-i18n="popupRaiseMode"></button>
+          <button id="aab-pause" data-i18n="popupPauseHere"></button>
+        </div>
       </div>
 
       <p id="counter" hidden><span data-i18n="popupBlocked"></span>: <strong id="count">0</strong></p>
@@ -57,10 +61,16 @@
       <p id="status" class="muted small" role="status" aria-live="polite"></p>
     </section>
 
+    <div id="broken-area" hidden>
+      <p id="broken-result" class="small" role="status" aria-live="polite"></p>
+      <a id="report-link" href="#" target="_blank" rel="noopener noreferrer" hidden data-i18n="popupReport"></a>
+    </div>
+
     <footer>
       <button id="picker" data-i18n="popupHideElement"></button>
       <button id="settings" data-i18n="popupSettings"></button>
     </footer>
+    <button id="broken" class="linklike" data-i18n="popupBroken"></button>
   </main>
 </body>
 </html>

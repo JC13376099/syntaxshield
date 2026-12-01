@@ -106,6 +106,11 @@ export async function setTabFlag(tabId: number, flag: string): Promise<void> {
   await area.set({ [`tab:${tabId}:${flag}`]: true });
 }
 
+export async function clearTabFlag(tabId: number, flag: string): Promise<void> {
+  const area = ext.storage.session ?? ext.storage.local;
+  await area.remove(`tab:${tabId}:${flag}`);
+}
+
 export async function getTabFlag(tabId: number, flag: string): Promise<boolean> {
   const area = ext.storage.session ?? ext.storage.local;
   const key = `tab:${tabId}:${flag}`;

@@ -36,18 +36,23 @@ export async function selectorsForHost(settings: Settings, hostname: string): Pr
   if (mode === 'off') return [];
   const custom = await compileCustom(settings);
   const datas: CosmeticData[] = [custom.cosmetic];
+  /** Opt-in hiding lists (cookie notices S2, annoyances): the user enabled them explicitly, and
+   * they consist mostly of generic selectors, so those apply from mode "optimal" (A31). */
+  const optInGeneric: CosmeticData[] = [];
   const lists = modeAtLeast(mode, 'optimal');
   if (lists) {
     const index = await getListIndex();
-    const ids = index.lists.filter((l) => l.hasCosmetic && settings.enabledLists.includes(l.id)).map((l) => l.id);
-    datas.push(...(await Promise.all(ids.map(loadCosmetic))));
+    const enabled = index.lists.filter((l) => l.hasCosmetic && settings.enabledLists.includes(l.id));
+    const loaded = await Promise.all(enabled.map(async (l) => ({ l, data: await loadCosmetic(l.id) })));
+    for (const { l, data } of loaded) (l.category === 'cookies' || l.category === 'annoyances' ? optInGeneric : datas).push(data);
     if (settings.quickfixEnabled) datas.push((await compileQuickfix()).cosmetic);
     datas.push(...(await subscriptionDatas(settings)).cosmetic);
   }
-  // Own rules are always specific; generic selectors only in mode "complete".
+  // Own rules are always specific; generic selectors of the default lists only in "complete".
   const own = selectorsFor([custom.cosmetic], hostname, true);
-  const listSelectors = lists ? selectorsFor(datas.slice(1), hostname, mode === 'complete') : [];
-  return [...new Set([...own, ...listSelectors])];
+  const listSelectors = lists ? selectorsFor([...datas.slice(1), ...optInGeneric], hostname, mode === 'complete') : [];
+  const optIn = lists && optInGeneric.length ? selectorsFor(optInGeneric, hostname, true) : [];
+  return [...new Set([...own, ...listSelectors, ...optIn])];
 }
 
 export async function injectCosmetic(settings: Settings, tabId: number, frameId: number, url: string): Promise<void> {

@@ -12,6 +12,16 @@
       "homepage": "https://easylist.to/"
     },
     {
+      "id": "video-antiadblock",
+      "file": "project-video-antiadblock.txt",
+      "local": true,
+      "defaultEnabled": true,
+      "priority": 0,
+      "category": "video-antiadblock",
+      "license": "GPL-3.0-or-later",
+      "homepage": ""
+    },
+    {
       "id": "easyprivacy",
       "file": "easyprivacy.txt",
       "url": "https://easylist.to/easylist/easyprivacy.txt",
