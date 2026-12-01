@@ -65,4 +65,8 @@ jobs:
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site
+      # deploy-pages looked up the artifact 0.5 s after the upload and found none (twice on
+      # 2026-12-01, runs 46684099136 and 46735970851). Give the artifact API time to list it.
+      - name: Wait until the Pages artifact is listed
+        run: sleep 20
       - uses: actions/deploy-pages@v4

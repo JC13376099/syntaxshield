@@ -82,4 +82,5 @@ If `actions/deploy-pages` fails (e.g. a transient "No artifacts named github-pag
 *Re-run failed jobs*: the re-run keeps the first attempt's `github-pages` artifact, uploads a second
 one and fails with "Multiple artifacts named github-pages". Start a fresh run instead:
 `gh workflow run quickfix.yml --ref main` (needs the maintainer's approval as usual). Observed 2026-12-01
-(runs 46684099136 → 46685963227).
+(runs 46684099136 → 46685963227). The same lookup race happened again in run 46735970851, so the
+workflow now waits 20 s between upload and deploy.
