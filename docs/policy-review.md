@@ -1,6 +1,7 @@
 # Phase 0 – Store policy & platform review
 
 - **Review #1 – retrieval date of all sources: 2026-12-01.**
+- **Review #2 (pre-submission repeat) – all Chrome, Opera, Firefox and Edge sources re-fetched on 2026-12-01; diff in section 7.** Safari/legal sources were not repeated (Release 3 only; no legal change expected within the same day).
 - Detailed source notes (URL, section, paraphrase, verdict) are in `docs/policy-sources/`:
   - **[CO]** `phase0-chrome-opera.md`: Chrome Web Store policies, Chrome DNR/scripting/permissions API, Opera acceptance criteria.
   - **[FE]** `phase0-firefox-edge.md`: AMO policies, MDN/Firefox DNR, Firefox enterprise policies, Edge Add-ons policies, mobile, web-ext.
@@ -22,7 +23,10 @@ Legend: **✅** allowed · **🟡** allowed with condition · **❌** not allowe
 | Opera acceptance criteria | https://help.opera.com/en/extensions/acceptance-criteria/ | 2026-12-01 |
 | Opera MV2/MV3 | https://blogs.opera.com/news/2025/09/mv2-extensions-opera/ | 2026-12-01 |
 | Edge developer policies | https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies | 2026-12-01 |
-| AMO add-on policies | https://extensionworkshop.com/documentation/publish/add-on-policies/ | 2026-12-01 |
+| Edge publishing (Partner Center privacy page) | https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension | 2026-12-01 (#2) |
+| Chrome on-click default (proposed) | https://chromestatus.com/feature/5107498989256704 (read via `/api/v0/features/…`) | 2026-12-01 (#2) |
+| Chrome `browser.*` namespace | https://developer.chrome.com/docs/extensions/develop/concepts/browser-namespace | 2026-12-01 (#2) |
+| AMO add-on policies (live since 2026-12-01; the former preview URL now returns 404) | https://extensionworkshop.com/documentation/publish/add-on-policies/ | 2026-12-01 |
 | MDN declarativeNetRequest | https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/declarativeNetRequest | 2026-12-01 |
 | Firefox DNR limits (source code) | `toolkit/components/extensions/ExtensionDNRLimits.sys.mjs` (searchfox) | 2026-12-01 |
 | Firefox enterprise 3rdparty | https://firefox-admin-docs.mozilla.org/reference/policies/3rdparty/ | 2026-12-01 |
@@ -61,7 +65,7 @@ Unreachable or replaced:
 
 | Item | Chrome | Edge | Opera | Firefox | Safari | Adaptation |
 |---|---|---|---|---|---|---|
-| **M1** compiler (build time) | ✅ | ✅ | 🟡 | 🟡 | ✅ | Opera [CO §4 O1] needs unminified code or source + reproducible build instructions. AMO [FE §1] needs a source upload with build steps. → Build output is **not minified**. Ship `docs/store/source-build.md`. |
+| **M1** compiler (build time) | ✅ | ✅ | 🟡 | 🟡 | ✅ | Opera [CO §4 O1] needs unminified code or source + reproducible build instructions. AMO [FE §1] needs a source upload with build steps. → Build output is **not minified**. Build instructions for the source upload: `docs/store/reviewer-notes.md` (Node 22+). |
 | **M2** standard lists | 🟡 | 🟡 | 🟡 | 🟡 | ❓ | Licenses OK for GPL ([SL §2]): EasyList family dual GPL/CC-BY-SA, uBO GPL-3.0, URLhaus MIT/CC0. Attribution goes in THIRD_PARTY_NOTICES. Safari: GPL-only lists vs App Store, see D3. |
 | **M3** filter modes | ✅ | ✅ | ✅ | 🟡 | ✅ | Firefox: MV3 host permissions are granted at install (FF127+) but can be revoked, so always check `permissions.contains` [FE §2.3]. |
 | **M4** cosmetic via scripting | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | CSS is not remote code [CO F5]. Selectors are applied only as CSS, never evaluated. Safari: element hiding needs content scripts [SL]. |
@@ -72,7 +76,7 @@ Unreachable or replaced:
 | **M9** element picker | ✅ | ✅ | ✅ | ✅ | ✅ | Injected via activeTab + scripting (bundled file). |
 | **M10** settings | ✅ | ✅ | ✅ | ✅ | ✅ | – |
 | **M11** dynamic rules | ✅ | ✅ | ✅ | 🟡 | 🟡 | Firefox has only 5,000 dynamic rules → the capacity display uses per-target limits. |
-| **M12** quick-fix channel | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Signed JSON is data, not code [CO F4/F5]. Edge §1.2: remote DNR import only when needed, so explain it in the certification notes [FE §5]. TDDDG/DSK: automatic download → opt-in toggle + privacy-policy disclosure [SL §4]. Ed25519 via WebCrypto: Chrome 137, **Firefox 129**, Safari 17 [SL §3]. Without Ed25519 the channel is unavailable and hidden; we do not add a JS crypto fallback. **Default: off (opt-in).** |
+| **M12** quick-fix channel | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Signed JSON is data, not code [CO F4/F5]. Edge §1.2: remote DNR import only when needed, so explain it in the certification notes [FE §5]; in Partner Center answer "remote code: No" (#2). CWS: disclosure and consent must be in the extension UI itself (#2) – the opt-in toggle covers this. TDDDG/DSK: automatic download → opt-in toggle + privacy-policy disclosure [SL §4]. Ed25519 via WebCrypto: Chrome 137, **Firefox 129**, Safari 17 [SL §3]. Without Ed25519 the channel is unavailable and hidden; we do not add a JS crypto fallback. **Default: off (opt-in).** |
 | **M13** pluggable outputs | ✅ | ✅ | ✅ | ✅ | ✅ | – |
 | **M14** self-test / diagnostics | ✅ | ✅ | ✅ | ✅ | ✅ | `RuleConditionKeys` exists only in Chrome 145+. Otherwise we fall back to a static capability table per target. |
 | **M15** watcher (repo tool only) | ✅ | ✅ | ✅ | ✅ | ✅ | Not part of the extension package. |
@@ -100,7 +104,7 @@ Unreachable or replaced:
 | scripting | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | contextMenus | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | alarms | ✅ | ✅ | ✅ | ✅ | ✅ | |
-| optional `<all_urls>` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Request per site where possible; justify it in the store form. |
+| optional `<all_urls>` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Request per site where possible; justify it in the store form. Chrome on-click default (#2, section 7): no effect because the store build has no required host permissions – keep it that way. |
 | ~~optional declarativeNetRequestFeedback~~ | – | – | – | – | – | **No longer requested** (A29, redundant; Opera O3 / CWS minimum-permission rule). |
 | optional host `filters.syntaxshield.de` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | |
 | optional host of a subscribed list | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Requires optional host permission `https://*/*` declared (subset requested at runtime). |
@@ -131,8 +135,34 @@ Unreachable or replaced:
 
 Everything else is ✅ or 🟡 with an adaptation that has been incorporated. Building Release 1 (M1–M14) can proceed. D1 only changes a manifest value.
 
+## 7. Review #2 – diff (2026-12-01)
+
+Result: **no policy or limit change; no cell in sections 2–4 changed.** Open decisions D2–D7 are unchanged.
+
+| Source | Change | Impact |
+|---|---|---|
+| CWS program policies, MV3 requirements, RHC, user data FAQ, Limited Use, spam FAQ, quality, IP | Unchanged. Clarified: consent for data handling must be obtained in the extension's own UI. | M12 opt-in toggle already does this. |
+| Chrome DNR reference | Limits unchanged (100/50/30k+pool/30k/5k unsafe/5k session/1,000 regex/5k disabled; getMatchedRules 20 per 10 min). `topUrl` in `testMatchOutcome` also 145+. | None. |
+| Chrome `browser.*` namespace (Chrome 148) | All APIs also exposed as `browser.*`; promise-returning `onMessage` listeners. | A13 shim (`browser ?? chrome`) picks up the native object; no change. |
+| Chrome permissions API | `permissions.addHostAccessRequest()` (133+) not recorded in #1. | Optional future UX: request site access from the extensions menu (feature-detected). Not needed for R1. |
+| **chromestatus 5107498989256704** | **Proposed:** newly installed extensions get host access "On click" instead of "All sites" by default. Enterprise notice in Chrome 160; shipping 2027, no milestone yet. Force-installed extensions exempt. | **No effect:** the store build has no required `host_permissions` and no manifest `content_scripts`; DNR block/allow needs no host access; redirect/removeparam already required a runtime grant (A11). Access granted via Chrome's own menu is picked up (`permissions.onAdded/onRemoved` → re-apply). **Rule: never add required host permissions or manifest content scripts to the store build.** Recheck the entry and the Chrome 160 enterprise notes before submission; manual check on Canary added to `docs/manual-checklist.md`. |
+| CWS skip-review | Opt-in now also via the Publish API. | None. |
+| Opera acceptance criteria, MV3 blog, forum | Unchanged. Noted details: no unused files, toolbar button only as a shortcut to the main function. | None (we ship no unused files; popup is the main function). |
+| AMO policies | December 2026 policy is now live (preview URL 404). Content as recorded. | None. |
+| Firefox data-consent docs | Existing add-ons still exempt (date TBA); we submit as new → `["none"]` required, already set. | None (D1 confirmed). |
+| Firefox DNR (source 161.0.1, ESR 140) | Limits unchanged; `getMatchedRules` (bug 1745765) and badge count (bug 1745772) still not implemented. | A10, A15, D6, S1 ❌ unchanged. |
+| Firefox enterprise 3rdparty | Now also lists Firefox Enterprise 149+; macOS plist type caveats. | None. |
+| Edge developer policies | Unchanged. | None. |
+| Edge publishing page | Partner Center privacy page: single purpose, per-permission justification, "remote code?" declaration, data-usage certification, privacy-policy URL. | Answer "No" to remote code (lists and quick fixes are data); use the justifications in `docs/permissions.md`. |
+| Edge 3rdparty policy docs | Still only Q&A, no official docs. | M19 Edge stays 🟡. |
+| web-ext 10.8.0 | Docs say Node 22+ (npm `engines` says 20+). | Our `engines` and reviewer notes already require Node 22+. |
+| Firefox for Android, Edge for Android | Unchanged. | M22 unchanged. |
+
+Failed or replaced URLs: AMO preview (404, merged), old Edge policy URL (404), CWS misleading-behavior page (404), chromestatus HTML (JS app; read via JSON API).
+
 ## Review history
 
 | Review | Date | Changes |
 |---|---|---|
 | #1 | 2026-12-01 | Initial review |
+| #2 | 2026-12-01 | Pre-submission repeat (Chrome, Opera, Firefox, Edge). **No verdict changed.** New notes: Chrome on-click default for new installs (proposed, no effect), `browser.*` namespace in Chrome 148 (A13 shim still valid), `permissions.addHostAccessRequest` (Chrome 133+), skip-review opt-in via Publish API, AMO December policy live, Edge Partner Center privacy declarations, web-ext 10 docs say Node 22+. Details: section 7. |

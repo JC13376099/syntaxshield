@@ -6,7 +6,7 @@ Already automated (no need to repeat by hand):
 - E2E suite on Edge, Opera and Chromium (CI): steps 2, 5, 10, 11.
 - Firefox: install plus local test pages (`npm run test:firefox`, CI).
 
-Still manual: permission prompts (3, 4), keyboard pass (6), dark mode (7), real right-click menu (8), 10 real websites (9).
+Still manual: permission prompts (3, 4), keyboard pass (6), dark mode (7), real right-click menu (8), 10 real websites (9), Chrome on-click install flow (12).
 
 | # | Step | Edge | Opera | Firefox | Chrome |
 |---|---|---|---|---|---|
@@ -21,3 +21,4 @@ Still manual: permission prompts (3, 4), keyboard pass (6), dark mode (7), real 
 | 9 | 10 well-known websites (news, shop, video, search, social, weather, recipes, wiki, mail, maps): no breakage in Basis; ads reduced in Optimal. Note the results. | ☐ | ☐ | ☐ | ☐ |
 | 10 | Diagnostics: values plausible. Firefox shows "nicht verfügbar" for the counter and getMatchedRules. | ☐ | ☐ | ☐ | ☐ |
 | 11 | Local test pages `tests/pages/*.html` (served e.g. with `npx http-server tests/pages`) behave as in E2E. | ☐ | ☐ | ☐ | ☐ |
+| 12 | Chrome only (Canary with the new install flow, chromestatus 5107498989256704): fresh install, grant no site access → ads/trackers still blocked in Basis; tracking-parameter removal and element hiding only after granting the site in the popup **or** via Chrome's extensions menu (the extension must pick up the grant without reload). | – | – | – | ☐ |

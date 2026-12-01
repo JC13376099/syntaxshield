@@ -1,9 +1,9 @@
 # TASKS
 
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
-**Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
+**Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1 and pre-submission repeat #2, both 2026-12-01; #2: no verdict changed).
 **Last session:** 2026-12-01.
-**Next step:** Release 2 is built in full. Open: decisions D2–D8, manual checklist (real websites, keyboard pass), Phase 0 repeat before submission, screenshots. Then Release 3 (Safari) only after approval.
+**Next step:** Release 2 is built in full. Open: decisions D2–D7, manual checklist (real websites, keyboard pass, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
@@ -24,6 +24,7 @@
 | Item | Built | Tested | Note |
 |---|---|---|---|
 | policy-review.md: matrix of all stores and building blocks, sources with dates | ✅ | n/a | D1 decided; open cells D2–D6 |
+| Review #2 (pre-submission repeat, Chrome/Opera/Firefox/Edge) | ✅ | n/a | 2026-12-01: no policy or limit change; Chrome on-click default (proposed, 2027) has no effect – store build has no required host permissions. Safari/legal sources: repeat before R3 |
 
 ## Release 1 (Core): M1–M14 (+ M17 early, A23)
 
@@ -49,7 +50,7 @@
 | — | Reproducible build | ✅ | ✅ locally byte-identical | also checked in CI |
 | — | CI: build/test/zip/lint/E2E, weekly lists, quick-fix signing, CLA | ✅ | ✅ GitHub repo JC13376099/syntaxshield: CI green (106 unit, 33 E2E, repro, lint, benchmark +3.3 % / 4.6 MB / 38 ms); scheduled workflows (watcher, lists, early warning) not yet run; quick-fix signing waits for a key (QUICKFIX_READY) |
 | — | Docs: README DE/EN, permissions, privacy draft, store texts, reviewer notes, admin, checklist, THIRD_PARTY_NOTICES, CONTRIBUTING, CLA draft | ✅ | n/a | privacy policy: fill in controller details |
-| — | Repeat Phase 0 before submission + manual keyboard pass / 10 real websites (checklist) | ☐ | ☐ | Opera/Edge/Firefox load and test pages are automated; still manual: real websites, keyboard pass, real right-click menu |
+| — | Repeat Phase 0 before submission (✅ #2) + manual keyboard pass / 10 real websites (checklist) | ◐ | ☐ | Opera/Edge/Firefox load and test pages are automated; still manual: real websites, keyboard pass, real right-click menu |
 | — | Screenshots for stores | ✅ | n/a | `docs/store/screenshots/` 4×DE + 4×EN 1280x800 (`node tools/run.mjs tools/screenshots.ts`) |
 
 ## Release 2 (Expansion): M15–M21, S1–S3
