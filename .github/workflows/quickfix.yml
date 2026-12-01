@@ -6,7 +6,7 @@ name: quickfix
 on:
   push:
     branches: [main]
-    paths: [filters/project-quickfixes.txt]
+    paths: [filters/project-quickfixes.txt, 'site/**']
   schedule:
     # weekly re-sign so the 7-day expiry never lapses (still needs approval)
     - cron: '0 6 * * 1'
@@ -56,6 +56,12 @@ jobs:
           QUICKFIX_PRIVATE_KEY: ${{ secrets.QUICKFIX_PRIVATE_KEY }}
           QUICKFIX_KEY_ID: ${{ secrets.QUICKFIX_KEY_ID }}
         run: node tools/run.mjs tools/quickfix/sign.ts build --version ${{ github.run_number }} --days 7 --out site/v1/quickfixes.json
+      - name: Hold back the privacy page while controller details are missing
+        run: |
+          if grep -q TODO-CONTROLLER site/privacy.html; then
+            echo "::warning::site/privacy.html still has placeholders (TODO-CONTROLLER) - not published"
+            rm site/privacy.html
+          fi
       - uses: actions/upload-pages-artifact@v3
         with:
           path: site

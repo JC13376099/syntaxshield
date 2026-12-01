@@ -1,0 +1,13 @@
+/* SPDX-License-Identifier: GPL-3.0-or-later */
+:root { color-scheme: light dark; --bg: #ffffff; --fg: #1a1a1a; --muted: #5a5a5a; --link: #0b5cc4; }
+@media (prefers-color-scheme: dark) { :root { --bg: #121417; --fg: #e8e8e8; --muted: #a8a8a8; --link: #7db3ff; } }
+body { margin: 0; background: var(--bg); color: var(--fg); font: 16px/1.6 system-ui, "Segoe UI", sans-serif; }
+main { max-width: 46rem; margin: 0 auto; padding: 1.5rem 1rem 3rem; }
+a { color: var(--link); }
+a:focus-visible { outline: 3px solid var(--link); outline-offset: 2px; }
+.muted, .lang { color: var(--muted); }
+h1 { font-size: 1.6rem; line-height: 1.25; }
+h2 { font-size: 1.15rem; margin-top: 1.8rem; }
+li { margin: 0.4rem 0; }
+code { font-size: 0.92em; }
+hr { margin: 3rem 0; border: 0; border-top: 1px solid var(--muted); }

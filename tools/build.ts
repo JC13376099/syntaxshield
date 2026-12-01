@@ -18,7 +18,7 @@ const arg = (name: string) => {
 const targetArg = arg('--target') ?? 'all';
 const targets: BuildTarget[] = targetArg === 'all' ? ['chromium', 'firefox', 'safari'] : [targetArg as BuildTarget];
 const doZip = process.argv.includes('--zip');
-const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string; bugs?: { url?: string } };
+const pkg = JSON.parse(fs.readFileSync(path.join(root, 'package.json'), 'utf8')) as { version: string; versionName?: string; firefoxUpdateUrl?: string; bugs?: { url?: string } };
 // Issue tracker for the "page is broken" link (S3); empty = link hidden.
 const reportUrl = pkg.bugs?.url?.startsWith('https://') ? pkg.bugs.url.replace(/\/?$/, '/new') : '';
 
@@ -112,7 +112,7 @@ async function buildTarget(target: BuildTarget): Promise<void> {
     (isTest || !testOnlyIds.some((id) => f.startsWith(`${id}.`))));
   fs.writeFileSync(path.join(out, 'rulesets', 'index.json'), `${JSON.stringify(index, null, 2)}\n`);
 
-  const manifest = buildManifest({ target, version: pkg.version, lists: index.lists });
+  const manifest = buildManifest({ target, version: pkg.version, versionName: pkg.versionName, firefoxUpdateUrl: pkg.firefoxUpdateUrl, lists: index.lists });
   fs.writeFileSync(path.join(out, 'manifest.json'), JSON.stringify(manifest, null, 2) + '\n');
 
   if (doZip && target !== 'chromium-test') {

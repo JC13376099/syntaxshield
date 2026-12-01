@@ -1,6 +1,8 @@
 {
   "name": "syntaxshield",
-  "version": "0.1.0",
+  "version": "0.9.0",
+  "versionName": "0.9.0 Beta",
+  "firefoxUpdateUrl": "https://jc13376099.github.io/syntaxshield/firefox/updates.json",
   "private": true,
   "description": "SyntaxShield – ad and tracker blocker (Manifest V3)",
   "license": "GPL-3.0-or-later",
@@ -15,7 +17,7 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint:firefox": "web-ext lint --source-dir dist/firefox --self-hosted=false",
+    "lint:firefox": "node tools/lint-firefox.mjs",
     "quickfix:keygen": "node tools/run.mjs tools/quickfix/sign.ts keygen",
     "bench": "node tools/run.mjs tools/benchmark/run.ts",
     "test:firefox": "node tools/run.mjs tests/firefox/smoke.ts"

@@ -1,9 +1,9 @@
 # TASKS
 
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
-**Binding spec:** docs/SPEC.md (amendments A1–A33). **Phase 0:** docs/policy-review.md (review #1 and pre-submission repeat #2, both 2026-12-01; #2: no verdict changed).
+**Binding spec:** docs/SPEC.md (amendments A1–A34). **Phase 0:** docs/policy-review.md (review #1 and pre-submission repeat #2, both 2026-12-01; #2: no verdict changed).
 **Last session:** 2026-12-01.
-**Next step:** Release 2 is built in full. Open: D5 (trademark search) and D7 (legal review of CLA + COPYING.APPSTORE) – both maintainer tasks; CWS inquiry (D2) to send; manual checklist (permission prompts, right-click menu, real sites after consent, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
+**Next step:** unlisted store beta 0.9.0 (decided 2026-12-01, A34) – packages, privacy page, Firefox self-distribution and submission sheet (`docs/store/beta-submission.md`) are ready; waiting for the maintainer: controller details for `site/privacy.html`, D5, developer accounts, then submission. Also open: D5 (trademark search) and D7 (legal review of CLA + COPYING.APPSTORE) – both maintainer tasks; CWS inquiry (D2) to send; manual checklist (permission prompts, right-click menu, real sites after consent, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
@@ -17,6 +17,7 @@
 | D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | **decided 2026-12-01:** accepted – features hidden and documented (A33) |
 | D7 | Review the CLA draft docs/CLA.md and `COPYING.APPSTORE` (legal review) | lawyer review before accepting outside contributions / before R3 | open – maintainer |
 | D8 | Benchmark thresholds after the first measurement | **decided 2026-12-01:** in CI report only (artifact + job summary, never blocks); 5 % / 30 MB / 100 ms stay the target locally and before releases. Measured: local −0.8…+0.7 %, CI +7…+13 % (iframe pages) | done |
+| D10 | Beta form | **decided 2026-12-01:** unlisted beta in Chrome (Unlisted), Edge (Hidden), Firefox (AMO "On your own" + own updates.json); Opera via the CWS link; Safari much later (A34) | done |
 | D9 | Issue tracker URL for "page is broken" | https://github.com/JC13376099/syntaxshield/issues | **done 2026-12-01** |
 
 ## Phase 0

@@ -53,9 +53,10 @@ See `docs/permissions.md` (table). Copy the column matching the store's language
 
 ## Privacy form answers
 - Data collected: **none**. Data sold/transferred: **no**. Remote code: **no**.
-- Chrome "Limited Use": certified; the statement is in `docs/privacy.md` and must be on the project website.
+- Chrome "Limited Use": certified; the statement is part of `site/privacy.html`.
 - Firefox: `data_collection_permissions.required = ["none"]` in the manifest.
-- Privacy policy URL: project website, generated from `docs/privacy.md` (still to be published, see TASKS).
+- Privacy policy URL: https://jc13376099.github.io/syntaxshield/privacy.html (published once the controller details are filled in).
+- Beta submission steps per store: `docs/store/beta-submission.md`.
 
 ## Screenshots
 Generated: `docs/store/screenshots/{de,en}-{1-popup,2-lists,3-picker,4-overview}.png` (1280×800, local showcase pages, no third-party brands). Regenerate with `node tools/run.mjs tools/screenshots.ts`.

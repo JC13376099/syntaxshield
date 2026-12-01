@@ -82,7 +82,7 @@ jobs:
       - run: npm ci
       - run: npm run compile
       - run: node tools/run.mjs tools/build.ts --target firefox
-      - run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
+      - run: npm run lint:firefox
       - name: Install Firefox ${{ matrix.channel }}
         run: |
           path=$(npx --yes @puppeteer/browsers@3.2.7 install firefox@${{ matrix.channel }} --path "$RUNNER_TEMP/browsers" --format "{{path}}")

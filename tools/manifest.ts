@@ -6,6 +6,10 @@ export type BuildTarget = 'chromium' | 'chromium-test' | 'firefox' | 'safari';
 export interface ManifestInput {
   target: BuildTarget;
   version: string;
+  /** Display version for Chromium stores, e.g. "0.9.0 Beta" (package.json `versionName`). */
+  versionName?: string;
+  /** Firefox self-distribution (unlisted beta): gecko.update_url. Must be absent for listed AMO versions. */
+  firefoxUpdateUrl?: string;
   lists: { id: string; defaultEnabled: boolean }[];
 }
 
@@ -19,7 +23,7 @@ export const CSP = [
   "form-action 'none'",
 ].join('; ');
 
-export function buildManifest({ target, version, lists }: ManifestInput): Record<string, unknown> {
+export function buildManifest({ target, version, versionName, firefoxUpdateUrl, lists }: ManifestInput): Record<string, unknown> {
   const icons = { 16: 'icons/icon-16.png', 32: 'icons/icon-32.png', 48: 'icons/icon-48.png', 128: 'icons/icon-128.png' };
   const manifest: Record<string, unknown> = {
     manifest_version: 3,
@@ -44,6 +48,7 @@ export function buildManifest({ target, version, lists }: ManifestInput): Record
     case 'chromium-test':
       manifest.background = { service_worker: 'background.js' };
       manifest.minimum_chrome_version = '121';
+      if (versionName) manifest.version_name = versionName;
       // Enterprise policies (M19): schema for storage.managed (Chrome/Edge/Opera).
       manifest.storage = { managed_schema: 'managed_schema.json' };
       // No declarativeNetRequestFeedback: counter and tracker overview use getMatchedRules with
@@ -65,6 +70,8 @@ export function buildManifest({ target, version, lists }: ManifestInput): Record
           id: 'syntaxshield@syntaxshield.de',
           strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
+          // Unlisted beta: Firefox fetches updates from our updates.json (docs/store/firefox-beta.md).
+          ...(firefoxUpdateUrl ? { update_url: firefoxUpdateUrl } : {}),
         },
         // Firefox for Android supports data_collection_permissions from 142 (M22, A26).
         gecko_android: { strict_min_version: '142.0' },
