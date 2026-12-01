@@ -29,6 +29,8 @@ reinsertion path, an inline script guarded by `window.cmpBlock`; fixed with the 
 `wetter.com##+js(set-constant, cmpBlock, false)` (Optimal), 3/3 runs clean, home and city page work.
 **Limit:** in Basis (no site access, no scriptlets by design, spec M3) wetter.com can still show reinserted ads.
 Firefox (visible, store build, Basis): both sites without reinserted ads.
+Opera (maintainer profile, viewed by screenshot after the maintainer accepted consent): chefkoch.de and
+wetter.com ad-free.
 
 ### 2026-12-01 – real websites after consent, maintainer's Chrome (driven by Claude, consent accepted with approval)
 
