@@ -45,6 +45,13 @@ export async function startProxy(opts: ProxyOptions = {}): Promise<ProxyServer> 
       res.end(lines.join('\n'));
       return;
     }
+    // Replicas of real sites for site-fix tests: tests/pages/sites/<hostname>/<path>.
+    const siteFile = path.join(PAGES, 'sites', url.hostname, path.normalize(url.pathname));
+    if (siteFile.startsWith(path.join(PAGES, 'sites')) && fs.existsSync(siteFile) && fs.statSync(siteFile).isFile()) {
+      res.writeHead(200, { 'Content-Type': siteFile.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/plain' });
+      res.end(fs.readFileSync(siteFile));
+      return;
+    }
     if (url.hostname.endsWith('.test') && !url.pathname.startsWith('/ads/')) {
       const file = path.join(PAGES, path.normalize(url.pathname === '/' ? '/news.html' : url.pathname));
       if (file.startsWith(PAGES) && fs.existsSync(file) && fs.statSync(file).isFile()) {

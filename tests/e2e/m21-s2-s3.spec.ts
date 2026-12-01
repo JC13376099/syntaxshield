@@ -58,3 +58,28 @@ test('"page is broken" lowers the mode one step and offers no automatic report (
   const r = await sendMessage<{ after: string }>(extPage, { type: 'site:broken', tabId, url: 'http://news.test/news.html' });
   expect(r.after).toBe('basic');
 });
+
+test('site fix: chefkoch.de ad reinsertion script from the image CDN is blocked, photos stay (M21)', async ({ context, extPage, mock }) => {
+  await sendMessage(extPage, { type: 'site:setMode', host: 'www.chefkoch.de', mode: 'optimal' });
+  const page = await context.newPage();
+  await page.goto('http://www.chefkoch.de/reinsertion.html');
+  await expect(page.locator('#content')).toBeVisible();
+  // the photo from the same CDN path still loads; the script does not
+  await expect.poll(() => page.locator('#photo').evaluate((i: HTMLImageElement) => i.complete && i.naturalWidth > 0)).toBe(true);
+  expect(mock.requests.some((u) => u.includes('/styles/lead/public/media/photo.jpg'))).toBe(true);
+  expect(mock.requests.some((u) => u.endsWith('/reinsert.js'))).toBe(false);
+  expect(await page.evaluate(() => (window as unknown as { __thirdPartyLoaded?: boolean }).__thirdPartyLoaded)).toBeUndefined();
+  // the empty reserved slot is hidden in Optimal (site-specific rule)
+  await expect.poll(() => page.locator('.ad-wrapper').evaluate((el) => getComputedStyle(el).display)).toBe('none');
+});
+
+test('site fix: wetter.com ad reinsertion loader is blocked, the site bundle still loads (M21)', async ({ context, mock }) => {
+  const page = await context.newPage();
+  await page.goto('http://www.wetter.com/reinsertion.html');
+  await expect(page.locator('#content')).toBeVisible();
+  expect(mock.requests.some((u) => u.startsWith('http://health.wetter.com/'))).toBe(false);
+  expect(await page.evaluate(() => (window as unknown as { __loaderRan: boolean }).__loaderRan)).toBe(false);
+  // own bundle (proxy answers *.js with window.__thirdPartyLoaded = true)
+  expect(mock.requests.some((u) => u.endsWith('/assets/3.app.js'))).toBe(true);
+  expect(await page.evaluate(() => (window as unknown as { __thirdPartyLoaded?: boolean }).__thirdPartyLoaded)).toBe(true);
+});

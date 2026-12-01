@@ -1,10 +1,21 @@
 ! Title: SyntaxShield – Video und Anti-Adblock
 ! SPDX-License-Identifier: GPL-3.0-or-later
 ! Own rule group (M21). The quick-fix channel group "video-antiadblock" is applied first and
-! delivers fixes faster than store updates. Only well-known detector scripts are listed here;
-! site-specific fixes go through filters/project-quickfixes.txt with a test page and review.
+! delivers fixes faster than store updates. Well-known detector scripts, plus site fixes for ad
+! reinsertion that are first shipped through filters/project-quickfixes.txt (test page + E2E test),
+! so that users without the opt-in quick-fix channel get them with the next store update.
 /blockadblock.js$script
 /fuckadblock.js$script
 /adblock-detector.js$script
 /detect-adblock.js$script
 ||blockadblock.com^$script
+! Ad reinsertion (anti-adblock "recovery"): chefkoch.de loads its reinsertion script from the image
+! CDN path, which then draws ads with random ids/classes. Images from that path stay allowed; only
+! script loads are blocked. The empty reserved slot is hidden from mode Optimal.
+! Found 2026-12-01 (maintainer's Chrome after consent); test: tests/pages/sites/www.chefkoch.de/.
+||img.chefkoch-cdn.de/images/$script,domain=chefkoch.de
+chefkoch.de##.ad-wrapper
+! wetter.com: health.wetter.com/check.js is the reinsertion loader; it draws ads with random ids
+! from cs4.wettercomassets.com and only fires in regular (non-headless) browsers. The page works
+! without it. Found 2026-12-01; test: tests/pages/sites/www.wetter.com/.
+||health.wetter.com^$script

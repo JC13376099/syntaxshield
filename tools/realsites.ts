@@ -96,7 +96,8 @@ async function launch(variant: Variant): Promise<BrowserContext> {
   const channel = process.env.E2E_CHANNEL ?? (process.platform === 'win32' ? 'msedge' : 'chromium');
   const ctx = await chromium.launchPersistentContext(dir, {
     ...(process.env.E2E_EXECUTABLE ? { executablePath: process.env.E2E_EXECUTABLE } : { channel }),
-    headless: true,
+    // --headful: ad-reinsertion services (chefkoch.de, wetter.com) stay silent in headless browsers.
+    headless: !process.argv.includes('--headful'),
     locale: 'de-DE',
     viewport: { width: 1280, height: 900 },
     args: variant === 'none' ? [] : [`--disable-extensions-except=${ext}`, `--load-extension=${ext}`],
@@ -156,7 +157,7 @@ for (const variant of ['none', 'basis', 'optimal', 'complete'] as const) {
 const lines = [
   `# Real-website check – ${new Date().toISOString().slice(0, 10)}`,
   '',
-  `Browser: ${process.env.E2E_EXECUTABLE ?? process.env.E2E_CHANNEL ?? 'msedge'} (headless, de-DE). Consent: ${CONSENT_MODE === 'reject' ? 'banner rejected ("reject all" / "only necessary") in every variant' : 'not touched'}.`,
+  `Browser: ${process.env.E2E_EXECUTABLE ?? process.env.E2E_CHANNEL ?? 'msedge'} (${process.argv.includes('--headful') ? 'headful' : 'headless'}, de-DE). Consent: ${CONSENT_MODE === 'reject' ? 'banner rejected ("reject all" / "only necessary") in every variant' : 'not touched'}.`,
   'Text = visible characters (innerText); a large drop compared with "none" hints at breakage. Blocked = requests blocked by the extension. Ads = visible ad slots (heuristic: ad container names, ad-server iframes).',
   '',
   '| Site | Consent | none: text / errors / ads | Basis: text / errors / blocked / ads | Optimal: text / errors / blocked / ads | Complete: text / errors / blocked / ads | Verdict |',

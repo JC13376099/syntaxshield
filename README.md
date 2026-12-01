@@ -62,7 +62,8 @@ npm run test:firefox          # Firefox smoke test; set FIREFOX_BIN to firefox.e
 npm run bench                 # performance benchmark (needs dist/chromium-test)
 node tools/run.mjs tools/realsites.ts   # 10 real websites, report in test-results/realsites/
 ```
-`realsites.ts` options: `--only news,shop`, `--consent none` (default: reject consent banners),
+`realsites.ts` options: `--only news,shop`, `--consent none` (default: reject consent banners), `--headful`
+(visible window; ad-reinsertion services only fire in regular browsers),
 `DEBUG_REALSITES=1` (step log with blocked URLs, page errors and counted ad slots).
 
 `chromium-test` is an E2E-only build: it grants host access up front, adds a test filter list and
@@ -136,7 +137,8 @@ npm run test:firefox          # Firefox-Schnelltest; FIREFOX_BIN auf firefox.exe
 npm run bench                 # performance benchmark (needs dist/chromium-test)
 node tools/run.mjs tools/realsites.ts   # 10 echte Websites, Bericht in test-results/realsites/
 ```
-Optionen für `realsites.ts`: `--only news,shop`, `--consent none` (Standard: Cookie-Banner ablehnen),
+Optionen für `realsites.ts`: `--only news,shop`, `--consent none` (Standard: Cookie-Banner ablehnen), `--headful`
+(sichtbares Fenster; Dienste zur Werbe-Wiedereinblendung reagieren nur in normalen Browsern),
 `DEBUG_REALSITES=1` (Protokoll mit blockierten Adressen, Seitenfehlern und gezählten Werbeflächen).
 
 `chromium-test` ist ein reiner E2E-Build mit vorab erteiltem Website-Zugriff und einer Testliste.

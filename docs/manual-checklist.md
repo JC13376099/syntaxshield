@@ -21,6 +21,18 @@ install flow (12), and a quick visual look at the picker in dark mode.
 
 ## Results
 
+### 2026-12-01 – real websites after consent, maintainer's Chrome (driven by Claude, consent accepted with approval)
+
+spiegel.de: no ads, no ad-blocker notice. youtube.com: no ad slots, video started without pre-roll. otto.de and
+wikipedia: tracking parameters removed, ad/analytics scripts blocked. **chefkoch.de and wetter.com showed ads**:
+both use an ad-reinsertion service that loads its code first-party (chefkoch: script from the image CDN path
+`img.chefkoch-cdn.de/images/…`; wetter.com: loader `health.wetter.com/check.js`) and draws ads with random
+ids. It stays silent in headless browsers, so the automated real-site check missed it (now `--headful`), and it
+freezes pages that are inspected over CDP. Fixed with site rules in `filters/project-video-antiadblock.txt`
+(static) and `filters/project-quickfixes.txt` (signed channel), replica pages under `tests/pages/sites/` and
+two E2E tests (each fails without its rule). Verified in a visible Edge after consent: both sites ad-free and
+working (home pages, a recipe page, a city forecast page).
+
 ### 2026-12-01 – real websites, automated part #2 (Edge 158 headless, consent rejected where possible, 4 variants)
 
 No breakage in any variant (visible text stable, no new errors). Consent: only youtube.com offers "Alle
