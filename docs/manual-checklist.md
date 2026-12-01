@@ -41,19 +41,26 @@ blocker switched off)
 
 Steps 1–4, 8 and 9 part 2 passed without findings; 5, 6, 10, 11 covered by CI.
 
+### 2026-12-01 – manual pass, Firefox 160.0.1 and Chrome Canary 160.0.8195.0 (maintainer)
+
+Firefox (temporary add-on `dist/firefox`): steps 1–4, 7–10 passed; diagnostics as expected (counter and
+getMatchedRules "nicht verfügbar", RuleConditionKeys not reported → build-time fallback, all other
+features available). Opera: dark mode (7) checked as well. Canary: step 12 repeated in the real Canary
+build, passed (default site-access wording not recorded).
+
 | # | Step | Edge | Opera | Firefox | Chrome |
 |---|---|---|---|---|---|
-| 1 | Load unpacked: Edge `edge://extensions` (Developer mode) → `dist/chromium`; Opera `opera://extensions` → `dist/chromium`; Firefox `about:debugging` → *Load Temporary Add-on* → `dist/firefox/manifest.json` | ✅ | ✅ | ☐ | ☐ |
-| 2 | The settings page opens on install. Welcome card visible. No errors in the extension console. | ✅ | ✅ | ☐ | ☐ |
-| 3 | Permission prompt: Settings → "„Optimal“ für alle Websites aktivieren" shows the browser prompt. After granting, the card disappears. | ✅ | ✅ | ☐ | ☐ |
-| 4 | Per-site permission: in the popup on a site, choose "Optimal". Only that site is requested. | ✅ | ✅ | ☐ | ☐ |
-| 5 | Popup: on/off switch, mode selection, counter (hidden on Firefox), "Element ausblenden", "Einstellungen". | CI | CI | ☐ | ☐ |
-| 6 | Keyboard pass: popup, settings and picker fully usable with Tab, Shift+Tab, arrow keys, Enter and Esc. Focus always visible. | CI | CI | ☐ | ☐ |
-| 7 | Dark mode follows the system setting. | ✅ | ☐ | ☐ | ☐ |
-| 8 | Context menu: "Element blockieren", "Element entfernen", "Diese Website pausieren". | ✅ | ✅ | ☐ | ☐ |
-| 9 | 10 well-known websites (news, shop, video, search, social, weather, recipes, wiki, mail, maps): no breakage in Basis; ads reduced in Optimal. Note the results. | ✅ | ✅ | ☐ | ☐ |
-| 10 | Diagnostics: values plausible. Firefox shows "nicht verfügbar" for the counter and getMatchedRules. | CI | CI | ☐ | ☐ |
-| 11 | Local test pages `tests/pages/*.html` (served e.g. with `npx http-server tests/pages`) behave as in E2E. | CI | CI | ☐ | ☐ |
+| 1 | Load unpacked: Edge `edge://extensions` (Developer mode) → `dist/chromium`; Opera `opera://extensions` → `dist/chromium`; Firefox `about:debugging` → *Load Temporary Add-on* → `dist/firefox/manifest.json` | ✅ | ✅ | ✅ | ☐ |
+| 2 | The settings page opens on install. Welcome card visible. No errors in the extension console. | ✅ | ✅ | ✅ | ☐ |
+| 3 | Permission prompt: Settings → "„Optimal“ für alle Websites aktivieren" shows the browser prompt. After granting, the card disappears. | ✅ | ✅ | ✅ | ☐ |
+| 4 | Per-site permission: in the popup on a site, choose "Optimal". Only that site is requested. | ✅ | ✅ | ✅ | ☐ |
+| 5 | Popup: on/off switch, mode selection, counter (hidden on Firefox), "Element ausblenden", "Einstellungen". | CI | CI | CI | CI |
+| 6 | Keyboard pass: popup, settings and picker fully usable with Tab, Shift+Tab, arrow keys, Enter and Esc. Focus always visible. | CI | CI | CI | CI |
+| 7 | Dark mode follows the system setting. | ✅ | ✅ | ✅ | ☐ |
+| 8 | Context menu: "Element blockieren", "Element entfernen", "Diese Website pausieren". | ✅ | ✅ | ✅ | ☐ |
+| 9 | 10 well-known websites (news, shop, video, search, social, weather, recipes, wiki, mail, maps): no breakage in Basis; ads reduced in Optimal. Note the results. | ✅ | ✅ | ✅ | ☐ |
+| 10 | Diagnostics: values plausible. Firefox shows "nicht verfügbar" for the counter and getMatchedRules. | CI | CI | ✅ | CI |
+| 11 | Local test pages `tests/pages/*.html` (served e.g. with `npx http-server tests/pages`) behave as in E2E. | CI | CI | CI | CI |
 | 12 | Chrome only (Canary with the new install flow, chromestatus 5107498989256704): fresh install, grant no site access → ads/trackers still blocked in Basis; tracking-parameter removal and element hiding only after granting the site in the popup **or** via Chrome's extensions menu (the extension must pick up the grant without reload). | – | – | – | ✅¹ |
 
 ¹ 2026-12-01, Chrome stable (Canary not installed): the on-click state was set by hand
