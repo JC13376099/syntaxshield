@@ -91,7 +91,10 @@ export async function launchWithExtension(extDir: string, proxyPort: number): Pr
 
 export async function extensionId(context: BrowserContext): Promise<string> {
   let [worker] = context.serviceWorkers();
-  worker ??= await context.waitForEvent('serviceworker');
+  // Fail fast with a clear message instead of hitting the 60 s test timeout (CI lesson).
+  worker ??= await context.waitForEvent('serviceworker', { timeout: 20_000 }).catch(() => {
+    throw new Error('extension service worker did not start (extension not loaded?)');
+  });
   return new URL(worker.url()).host;
 }
 
