@@ -47,7 +47,7 @@
 | M17 | Context menu, eraser, pause | ✅ | ✅ E2E (3 tests, via E2E-only hook) | Real right-click menu: manual checklist |
 | — | Firefox build + web-ext lint | ✅ | ✅ lint 0 errors | Firefox E2E/smoke (`web-ext run`) open: Firefox not installed |
 | — | Reproducible build | ✅ | ✅ locally byte-identical | also checked in CI |
-| — | CI: build/test/zip/lint/E2E, weekly lists, quick-fix signing, CLA | ✅ | ☐ | workflows not yet run on GitHub (no remote) |
+| — | CI: build/test/zip/lint/E2E, weekly lists, quick-fix signing, CLA | ✅ | ✅ GitHub repo JC13376099/syntaxshield: CI green (106 unit, 33 E2E, repro, lint, benchmark +3.3 % / 4.6 MB / 38 ms); scheduled workflows (watcher, lists, early warning) not yet run; quick-fix signing waits for a key (QUICKFIX_READY) |
 | — | Docs: README DE/EN, permissions, privacy draft, store texts, reviewer notes, admin, checklist, THIRD_PARTY_NOTICES, CONTRIBUTING, CLA draft | ✅ | n/a | privacy policy: fill in controller details |
 | — | Repeat Phase 0 before submission + manual checklist Edge/Opera/Firefox | ☐ | ☐ | |
 | — | Screenshots for stores | ☐ | n/a | |
@@ -65,7 +65,7 @@
 | S1 | Tracker overview in the popup (domains via activeTab, blocked status via getMatchedRules; Firefox without status) | ✅ | ✅ unit + E2E |
 | S2 | Cookie banner list (opt-in, hide only, from Optimal) | ✅ | ✅ E2E 1 (hidden, no click) |
 | S3 | "Page is broken": mode one step down + pre-filled issue link (hostname only) | ✅ | ✅ unit 2 + E2E 1 |
-| — | Performance benchmark (20 pages, CI artifact, thresholds) | ✅ | ✅ local Edge 158: overhead −0.8 %, memory 4.8 MB, popup 34 ms (all OK); not yet in CI (no remote) |
+| — | Performance benchmark (20 pages, CI artifact, thresholds) | ✅ | ✅ local Edge 158: overhead −0.8 %, memory 4.8 MB, popup 34 ms (all OK); CI 2026-12-01: +3.3 % / 4.6 MB / 38 ms, report only (D8) |
 
 ## Release 3 (Safari, after approval): Xcode project via safari-web-extension-packager on macOS, device test of the Safari module
 ## Release 4 (Mobile): M22
