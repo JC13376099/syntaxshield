@@ -57,10 +57,14 @@ npm test                      # unit tests (Vitest)
 node tools/run.mjs tools/build.ts --target chromium-test
 node tools/run.mjs tools/build.ts --target chromium
 npm run test:e2e              # Playwright; Windows uses Edge (E2E_CHANNEL=msedge), CI uses Chromium
-npx web-ext lint --source-dir dist/firefox
+npm run lint:firefox          # web-ext lint (self-hosted mode while the beta update_url is set)
+npm run test:firefox          # Firefox smoke test; set FIREFOX_BIN to firefox.exe
 npm run bench                 # performance benchmark (needs dist/chromium-test)
 node tools/run.mjs tools/realsites.ts   # 10 real websites, report in test-results/realsites/
 ```
+`realsites.ts` options: `--only news,shop`, `--consent none` (default: reject consent banners),
+`DEBUG_REALSITES=1` (step log with blocked URLs, page errors and counted ad slots).
+
 `chromium-test` is an E2E-only build: it grants host access up front, adds a test filter list and
 the Feedback permission. Never publish it.
 
@@ -127,10 +131,14 @@ npm test                      # Unit-Tests (Vitest)
 node tools/run.mjs tools/build.ts --target chromium-test
 node tools/run.mjs tools/build.ts --target chromium
 npm run test:e2e              # Playwright; unter Windows mit Edge, im CI mit Chromium
-npx web-ext lint --source-dir dist/firefox
+npm run lint:firefox          # web-ext lint (Self-hosted-Modus, solange die Beta-update_url gesetzt ist)
+npm run test:firefox          # Firefox-Schnelltest; FIREFOX_BIN auf firefox.exe setzen
 npm run bench                 # performance benchmark (needs dist/chromium-test)
 node tools/run.mjs tools/realsites.ts   # 10 echte Websites, Bericht in test-results/realsites/
 ```
+Optionen für `realsites.ts`: `--only news,shop`, `--consent none` (Standard: Cookie-Banner ablehnen),
+`DEBUG_REALSITES=1` (Protokoll mit blockierten Adressen, Seitenfehlern und gezählten Werbeflächen).
+
 `chromium-test` ist ein reiner E2E-Build mit vorab erteiltem Website-Zugriff und einer Testliste.
 Er darf nie veröffentlicht werden.
 

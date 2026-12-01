@@ -10,15 +10,28 @@ Already automated (no need to repeat by hand):
   path (Esc, Enter, arrows) is in `core.spec.ts`.
 - Firefox: install plus local test pages (`npm run test:firefox`, CI).
 - Step 9, part 1: `node tools/run.mjs tools/realsites.ts` loads 10 real sites without the extension, in
-  Basis and in Optimal, and compares loading, visible text, script errors and blocked requests
-  (report + screenshots in `test-results/realsites/`). It does **not** click consent banners, so many
-  sites stay in their pre-consent state with little advertising loaded.
+  Basis, Optimal and Complete, and compares loading, visible text, script errors, blocked requests and
+  visible ad slots (report + screenshots in `test-results/realsites/`). It clicks the banner's
+  **reject** button where one exists (never "accept"); sites with a pay-or-accept wall stay in their
+  pre-consent state.
 
 Still manual: permission prompts (3, 4), real right-click menu (8), step 9 part 2 (after accepting the
 consent banner as a normal user would: are ads reduced, does the site still work?), Chrome on-click
 install flow (12), and a quick visual look at the picker in dark mode.
 
 ## Results
+
+### 2026-12-01 – real websites, automated part #2 (Edge 158 headless, consent rejected where possible, 4 variants)
+
+No breakage in any variant (visible text stable, no new errors). Consent: only youtube.com offers "Alle
+ablehnen"; the other sites show either no banner to headless browsers or a pay-or-accept wall, so they stay
+pre-consent (accepting is never automated). Visible ad slots none → Basis → Optimal → Complete:
+wetter.com 4 → 4 → 0 → 0 (native "ANZEIGE" teasers hidden from Optimal); chefkoch.de 5 → 5 → 5 → 1 (empty,
+reserved ad containers; generic hiding rules apply only in Complete by design, spec M3); all others 0.
+tagesschau.de: the one extra page error is the site's unhandled `fetch` to the blocked Piano Analytics
+endpoint (`pa-cd.com`), page complete. Tool fixes: script evaluation in URL-less frames crashed headless
+Edge's renderer → such frames are skipped; ad-slot heuristic ignores page-sized wrappers and editorial
+teasers whose id merely contains "-ad-".
 
 ### 2026-12-01 – real websites, automated part (Edge 158, headless, de-DE)
 
