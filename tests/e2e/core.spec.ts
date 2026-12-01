@@ -32,11 +32,15 @@ test.describe('network blocking (M1/M2)', () => {
     for (const a of ['data-ads-blocked', 'data-ga-blocked', 'data-pixel-blocked']) await expect(page.locator('body')).toHaveAttribute(a, '1');
     const tabId = await extPage.evaluate(async () => (await chrome.tabs.query({ url: 'http://news.test/*' }))[0]!.id!);
     const popup = await context.newPage();
-    await popup.goto(`chrome-extension://${extId}/popup/popup.html?tabId=${tabId}`);
-    await expect(popup.locator('#host')).toHaveText('news.test');
-    await expect(popup.locator('#counter')).toBeVisible();
-    const count = Number(await popup.locator('#count').textContent());
-    expect(count).toBeGreaterThanOrEqual(3);
+    // Chrome records matched rules asynchronously, so the last block can reach getMatchedRules a
+    // moment after the page saw the error. The popup reads the count once on open -> reopen until
+    // it is complete (CI flake 2026-12-01: 2 instead of 3).
+    await expect.poll(async () => {
+      await popup.goto(`chrome-extension://${extId}/popup/popup.html?tabId=${tabId}`);
+      await expect(popup.locator('#host')).toHaveText('news.test');
+      await expect(popup.locator('#counter')).toBeVisible();
+      return Number(await popup.locator('#count').textContent());
+    }, { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
     const badge = await extPage.evaluate(async (id) => chrome.action.getBadgeText({ tabId: id }), tabId);
     // Chrome renders the DNR action count as badge text; getBadgeText may not expose it.
     test.info().annotations.push({ type: 'badge', description: `getBadgeText returned "${badge}"` });
