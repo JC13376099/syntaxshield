@@ -1,0 +1,7 @@
+! Title: SyntaxShield – project quick fixes
+! SPDX-License-Identifier: GPL-3.0-or-later
+! Source of the signed quick-fix channel (M12). Every entry needs a GitHub issue reference,
+! a local test page under tests/pages/ and an E2E test. Signed only after maintainer review.
+! Format: one filter per line; groups are introduced with "! group: <id>".
+! group: general
+! group: video-antiadblock

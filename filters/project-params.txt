@@ -1,0 +1,37 @@
+! Title: SyntaxShield – tracking parameters
+! SPDX-License-Identifier: GPL-3.0-or-later
+! Own list. Removes common click/campaign tracking parameters (M6). Plain names only.
+$removeparam=utm_source
+$removeparam=utm_medium
+$removeparam=utm_campaign
+$removeparam=utm_term
+$removeparam=utm_content
+$removeparam=utm_id
+$removeparam=utm_name
+$removeparam=utm_brand
+$removeparam=utm_social
+$removeparam=utm_social-type
+$removeparam=utm_source_platform
+$removeparam=utm_creative_format
+$removeparam=utm_marketing_tactic
+$removeparam=fbclid
+$removeparam=gclid
+$removeparam=gclsrc
+$removeparam=dclid
+$removeparam=gbraid
+$removeparam=wbraid
+$removeparam=msclkid
+$removeparam=mc_eid
+$removeparam=mc_cid
+$removeparam=yclid
+$removeparam=igshid
+$removeparam=twclid
+$removeparam=ttclid
+$removeparam=li_fat_id
+$removeparam=_hsenc
+$removeparam=_hsmi
+$removeparam=mkt_tok
+$removeparam=oly_anon_id
+$removeparam=oly_enc_id
+$removeparam=vero_id
+$removeparam=__s

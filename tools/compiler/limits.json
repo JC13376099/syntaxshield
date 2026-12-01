@@ -1,0 +1,37 @@
+{
+  "$comment": "Per-target DNR limits. Verified 2026-12-01, see docs/policy-review.md section 2. The compiler fails the build when a limit is exceeded; the extension reads the live values at runtime (M14).",
+  "chromium": {
+    "maxStaticRulesets": 100,
+    "maxEnabledStaticRulesets": 50,
+    "guaranteedStaticRules": 30000,
+    "maxDynamicRules": 30000,
+    "maxUnsafeDynamicRules": 5000,
+    "maxSessionRules": 5000,
+    "maxRegexRules": 1000,
+    "maxEnabledStaticRulesBudget": 30000,
+    "conditionKeys": ["urlFilter", "regexFilter", "isUrlFilterCaseSensitive", "initiatorDomains", "excludedInitiatorDomains", "requestDomains", "excludedRequestDomains", "resourceTypes", "excludedResourceTypes", "requestMethods", "excludedRequestMethods", "domainType", "tabIds", "excludedTabIds", "responseHeaders", "excludedResponseHeaders"]
+  },
+  "firefox": {
+    "maxStaticRulesets": 100,
+    "maxEnabledStaticRulesets": 20,
+    "guaranteedStaticRules": 30000,
+    "maxDynamicRules": 5000,
+    "maxUnsafeDynamicRules": 5000,
+    "maxSessionRules": 5000,
+    "maxRegexRules": 1000,
+    "maxEnabledStaticRulesBudget": 30000,
+    "conditionKeys": ["urlFilter", "regexFilter", "isUrlFilterCaseSensitive", "initiatorDomains", "excludedInitiatorDomains", "requestDomains", "excludedRequestDomains", "resourceTypes", "excludedResourceTypes", "requestMethods", "excludedRequestMethods", "domainType", "tabIds", "excludedTabIds"]
+  },
+  "safari": {
+    "$comment": "Safari values from Apple staff forum answer only; requestDomains/initiatorDomains not in Apple's documented key list -> module expands hostnames and maps initiatorDomains to domains. Verify on device in Release 3.",
+    "maxStaticRulesets": 100,
+    "maxEnabledStaticRulesets": 50,
+    "guaranteedStaticRules": 150000,
+    "maxDynamicRules": 30000,
+    "maxUnsafeDynamicRules": 30000,
+    "maxSessionRules": 30000,
+    "maxRegexRules": 1000,
+    "maxEnabledStaticRulesBudget": 150000,
+    "conditionKeys": ["urlFilter", "regexFilter", "isUrlFilterCaseSensitive", "domains", "excludedDomains", "resourceTypes", "excludedResourceTypes", "domainType"]
+  }
+}

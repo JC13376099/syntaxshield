@@ -8,7 +8,15 @@
   "engines": {
     "node": ">=22"
   },
-  "scripts": {},
+  "scripts": {
+    "compile": "node tools/run.mjs tools/compiler/index.ts",
+    "lists:fetch": "node tools/run.mjs tools/fetch-lists.ts",
+    "build": "node tools/run.mjs tools/build.ts",
+    "typecheck": "tsc -p .",
+    "test": "vitest run",
+    "test:e2e": "playwright test",
+    "lint:firefox": "web-ext lint --source-dir dist/firefox --self-hosted=false"
+  },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",
     "@playwright/test": "1.65.0",
