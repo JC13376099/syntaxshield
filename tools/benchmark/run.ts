@@ -163,7 +163,10 @@ async function main(): Promise<void> {
   ].join('\n');
   fs.writeFileSync('artifacts/benchmark.md', md + '\n');
   console.log(md);
-  if (!report.ok) process.exitCode = 1;
+  if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + '
+');
+  // --report-only (CI, decision D8): thresholds are reported, never fail the run.
+  if (!report.ok && !process.argv.includes('--report-only')) process.exitCode = 1;
 }
 
 await main();

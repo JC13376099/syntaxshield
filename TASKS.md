@@ -16,7 +16,7 @@
 | D5 | Trademark search for "SyntaxShield" (DPMA/EUIPO) | before submission | open |
 | D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | open |
 | D7 | Review the CLA draft docs/CLA.md (legal review) | – | open |
-| D8 | Benchmark thresholds after the first measurement | keep as is (measured: −0.8 % / 4.8 MB / 34 ms) | open – confirmation |
+| D8 | Benchmark thresholds after the first measurement | **decided 2026-12-01:** in CI report only (artifact + job summary, never blocks); 5 % / 30 MB / 100 ms stay the target locally and before releases. Measured: local −0.8…+0.7 %, CI +7…+13 % (iframe pages) | done |
 | D9 | Issue tracker URL for "page is broken" | https://github.com/JC13376099/syntaxshield/issues | **done 2026-12-01** |
 
 ## Phase 0

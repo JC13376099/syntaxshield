@@ -40,8 +40,8 @@ jobs:
           npx playwright test
         env:
           E2E_CHANNEL: chromium
-      - name: Performance benchmark (20 pages, median of 5; fails above thresholds)
-        run: node tools/run.mjs tools/benchmark/run.ts
+      - name: Performance benchmark (20 pages, median of 5; report only – decision D8)
+        run: node tools/run.mjs tools/benchmark/run.ts --report-only
         env:
           E2E_CHANNEL: chromium
       - uses: actions/upload-artifact@v4

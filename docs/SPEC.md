@@ -70,6 +70,7 @@
 - Overhead is judged as the sum of the per-page medians.
 - Memory = JS heap of the service worker via CDP (Chromium/Edge only).
 - Popup time = performance mark `ss-ready`. |
+| A32 | 2026-12-01 | Product-owner decision D8 | The benchmark only reports in CI (job summary + artifact) and does not block. The targets (+5 % load time, 30 MB, 100 ms) stay; they are checked blocking locally (`npm run bench`) and before every release. Reason: GitHub runners measure +7…13 % (iframe pages), locally −1…+1 %. |
 | A25 | 2026-12-01 | Scriptlets (M5) | Static list scriptlets are packaged MAIN-world files per list, registered at document_start (reliable timing). Scriptlets from own filters or quick fixes are injected via `executeScript(world: MAIN, injectImmediately)`, which is best-effort timing. |
 
 ## B. Original requirements (verbatim)
