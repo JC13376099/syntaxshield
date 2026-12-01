@@ -1,0 +1,59 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SyntaxShield</title>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="popup.css">
+  <script src="popup.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <img src="../icons/icon-32.png" width="24" height="24" alt="">
+      <h1>SyntaxShield</h1>
+    </header>
+
+    <p id="unsupported" class="muted" hidden data-i18n="popupUnsupported"></p>
+
+    <section id="site" aria-labelledby="host" hidden>
+      <div class="row">
+        <div>
+          <h2 id="host"></h2>
+          <span id="protection-label" class="muted" data-i18n="popupProtection"></span>
+        </div>
+        <button id="toggle" class="switch" role="switch" aria-checked="true" aria-labelledby="protection-label"></button>
+      </div>
+
+      <fieldset id="modes">
+        <legend data-i18n="popupMode"></legend>
+        <div class="segmented">
+          <label><input type="radio" name="mode" value="basic"><span data-i18n="modeBasic"></span></label>
+          <label><input type="radio" name="mode" value="optimal"><span data-i18n="modeOptimal"></span></label>
+          <label><input type="radio" name="mode" value="complete"><span data-i18n="modeComplete"></span></label>
+        </div>
+        <p id="mode-help" class="muted small"></p>
+      </fieldset>
+
+      <div id="access" class="notice" hidden>
+        <p data-i18n="popupNeedsAccess"></p>
+        <button id="grant" class="primary" data-i18n="popupGrantAccess"></button>
+      </div>
+
+      <div id="anti-adblock" class="notice" hidden role="note">
+        <p data-i18n="popupAntiAdblock"></p>
+      </div>
+
+      <p id="counter" hidden><span data-i18n="popupBlocked"></span>: <strong id="count">0</strong></p>
+      <p id="status" class="muted small" role="status" aria-live="polite"></p>
+    </section>
+
+    <footer>
+      <button id="picker" data-i18n="popupHideElement"></button>
+      <button id="settings" data-i18n="popupSettings"></button>
+    </footer>
+  </main>
+</body>
+</html>

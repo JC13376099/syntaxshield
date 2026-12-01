@@ -1,0 +1,116 @@
+// SPDX-License-Identifier: GPL-3.0-or-later
+// Playwright fixtures: Chromium with the unpacked extension loaded, and a local forward proxy
+// that serves the test pages for any http:// host. Requests blocked by DNR never reach the
+// proxy, so `requests` is the ground truth for "was it blocked?".
+
+import { test as base, chromium, type BrowserContext, type Page } from '@playwright/test';
+import fs from 'node:fs';
+import http from 'node:http';
+import type { AddressInfo } from 'node:net';
+import os from 'node:os';
+import path from 'node:path';
+
+const PAGES = path.resolve('tests/pages');
+const GIF = Buffer.from('R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7', 'base64');
+
+export interface ProxyServer {
+  port: number;
+  requests: string[];
+  close: () => Promise<void>;
+}
+
+export async function startProxy(): Promise<ProxyServer> {
+  const requests: string[] = [];
+  const server = http.createServer((req, res) => {
+    const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
+    requests.push(url.href);
+    if (url.hostname.endsWith('.test') && !url.pathname.startsWith('/ads/')) {
+      const file = path.join(PAGES, path.normalize(url.pathname === '/' ? '/news.html' : url.pathname));
+      if (file.startsWith(PAGES) && fs.existsSync(file) && fs.statSync(file).isFile()) {
+        res.writeHead(200, { 'Content-Type': file.endsWith('.html') ? 'text/html; charset=utf-8' : 'text/plain' });
+        res.end(fs.readFileSync(file));
+        return;
+      }
+    }
+    if (url.pathname.endsWith('.js')) {
+      res.writeHead(200, { 'Content-Type': 'application/javascript' });
+      res.end(url.pathname.includes('bait') ? 'bait' : 'window.__thirdPartyLoaded = true;');
+      return;
+    }
+    res.writeHead(200, { 'Content-Type': 'image/gif' });
+    res.end(GIF);
+  });
+  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+  return {
+    port: (server.address() as AddressInfo).port,
+    requests,
+    close: () => new Promise((resolve) => server.close(() => resolve())),
+  };
+}
+
+export async function launchWithExtension(extDir: string, proxyPort: number): Promise<BrowserContext> {
+  const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-e2e-'));
+  // Branded Chrome ignores --load-extension (Chrome 137+). Use Playwright's Chromium (CI/Linux)
+  // or Microsoft Edge (E2E_CHANNEL=msedge, default on Windows).
+  const channel = process.env.E2E_CHANNEL ?? (process.platform === 'win32' ? 'msedge' : 'chromium');
+  return chromium.launchPersistentContext(userDataDir, {
+    channel,
+    headless: true,
+    proxy: { server: `http://127.0.0.1:${proxyPort}`, bypass: '<-loopback>' },
+    args: [
+      `--disable-extensions-except=${extDir}`,
+      `--load-extension=${extDir}`,
+      '--disable-features=HttpsUpgrades,HttpsFirstBalancedModeAutoEnable,HttpsFirstModeV2',
+      '--lang=de',
+    ],
+  });
+}
+
+export async function extensionId(context: BrowserContext): Promise<string> {
+  let [worker] = context.serviceWorkers();
+  worker ??= await context.waitForEvent('serviceworker');
+  return new URL(worker.url()).host;
+}
+
+/** Sends a message to the background from an extension page (same as the UI does). */
+export async function sendMessage<T = unknown>(page: Page, message: unknown): Promise<T> {
+  return page.evaluate((m) => chrome.runtime.sendMessage(m), message) as Promise<T>;
+}
+
+type Fixtures = {
+  mock: ProxyServer;
+  context: BrowserContext;
+  extId: string;
+  extPage: Page;
+};
+
+export function makeTest(extDir: string) {
+  return base.extend<Fixtures>({
+    // eslint-disable-next-line no-empty-pattern
+    mock: async ({}, use) => {
+      const p = await startProxy();
+      await use(p);
+      await p.close();
+    },
+    context: async ({ mock }, use) => {
+      const ctx = await launchWithExtension(path.resolve(extDir), mock.port);
+      await use(ctx);
+      await ctx.close();
+    },
+    extId: async ({ context }, use) => {
+      await use(await extensionId(context));
+    },
+    extPage: async ({ context, extId }, use) => {
+      const page = await context.newPage();
+      await page.goto(`chrome-extension://${extId}/options/options.html`);
+      // Wait until the background has applied the initial settings (onInstalled).
+      await page.waitForFunction(async () => {
+        const r = await chrome.storage.local.get('applyStatus');
+        return !!r.applyStatus;
+      });
+      await use(page);
+    },
+  });
+}
+
+export const blockedRequest = (requests: string[], fragment: string) => !requests.some((r) => r.includes(fragment));

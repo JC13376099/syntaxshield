@@ -1,0 +1,118 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-or-later -->
+<html lang="de">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title data-i18n="optTitle">SyntaxShield</title>
+  <link rel="stylesheet" href="../shared/ui.css">
+  <link rel="stylesheet" href="options.css">
+  <script src="options.js" defer></script>
+</head>
+<body>
+  <a class="skip" href="#content">Skip</a>
+  <header class="top">
+    <img src="../icons/icon-48.png" width="32" height="32" alt="">
+    <h1 data-i18n="optTitle"></h1>
+  </header>
+  <div class="layout">
+    <nav aria-label="Sections">
+      <ul>
+        <li><a href="#general" data-i18n="optNavGeneral"></a></li>
+        <li><a href="#lists" data-i18n="optNavLists"></a></li>
+        <li><a href="#custom" data-i18n="optNavCustom"></a></li>
+        <li><a href="#sites" data-i18n="optNavSites"></a></li>
+        <li><a href="#quickfix" data-i18n="optNavQuickfix"></a></li>
+        <li><a href="#backup" data-i18n="optNavBackup"></a></li>
+        <li><a href="#diagnostics" data-i18n="optNavDiag"></a></li>
+      </ul>
+    </nav>
+    <main id="content">
+      <div id="apply-errors" class="notice" role="alert" hidden></div>
+
+      <section id="general" aria-labelledby="h-general">
+        <h2 id="h-general" data-i18n="optNavGeneral"></h2>
+        <div id="welcome" class="card" hidden>
+          <p data-i18n="optWelcome"></p>
+          <button id="enable-optimal" class="primary" data-i18n="optEnableOptimal"></button>
+        </div>
+        <fieldset>
+          <legend data-i18n="optDefaultMode"></legend>
+          <p class="muted" data-i18n="optDefaultModeHelp"></p>
+          <label class="radio"><input type="radio" name="defaultMode" value="basic"> <span><strong data-i18n="modeBasic"></strong> – <span data-i18n="modeBasicHelp"></span></span></label>
+          <label class="radio"><input type="radio" name="defaultMode" value="optimal"> <span><strong data-i18n="modeOptimal"></strong> – <span data-i18n="modeOptimalHelp"></span></span></label>
+          <label class="radio"><input type="radio" name="defaultMode" value="complete"> <span><strong data-i18n="modeComplete"></strong> – <span data-i18n="modeCompleteHelp"></span></span></label>
+        </fieldset>
+        <p id="access-missing" class="notice" hidden data-i18n="optAccessMissing"></p>
+      </section>
+
+      <section id="lists" aria-labelledby="h-lists">
+        <h2 id="h-lists" data-i18n="optNavLists"></h2>
+        <p class="muted" data-i18n="optListsHelp"></p>
+        <p id="capacity" class="muted"></p>
+        <ul id="list-items" class="plain"></ul>
+      </section>
+
+      <section id="custom" aria-labelledby="h-custom">
+        <h2 id="h-custom" data-i18n="optNavCustom"></h2>
+        <p class="muted" id="custom-help" data-i18n="optCustomHelp"></p>
+        <label for="custom-filters" class="visually-hidden" data-i18n="optCustomLabel"></label>
+        <textarea id="custom-filters" rows="12" spellcheck="false" aria-describedby="custom-help custom-result"></textarea>
+        <div class="buttons">
+          <button id="validate" data-i18n="optValidate"></button>
+          <button id="save-custom" class="primary" data-i18n="optSave"></button>
+        </div>
+        <div id="custom-result" role="status" aria-live="polite"></div>
+      </section>
+
+      <section id="sites" aria-labelledby="h-sites">
+        <h2 id="h-sites" data-i18n="optNavSites"></h2>
+        <p class="muted" data-i18n="optSitesHelp"></p>
+        <form id="add-exception" class="inline">
+          <label for="exception-host" class="visually-hidden" data-i18n="optExceptionHost"></label>
+          <input id="exception-host" type="text" data-i18n-placeholder="optExceptionHost" autocomplete="off" aria-describedby="exception-error">
+          <button type="submit" data-i18n="optAddException"></button>
+        </form>
+        <p id="exception-error" class="error" role="alert"></p>
+        <table id="site-table">
+          <thead><tr><th scope="col" data-i18n="optSite"></th><th scope="col" data-i18n="optMode"></th><th scope="col"><span class="visually-hidden" data-i18n="optRemove"></span></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <p id="no-sites" class="muted" data-i18n="optNoSites"></p>
+      </section>
+
+      <section id="quickfix" aria-labelledby="h-quickfix">
+        <h2 id="h-quickfix" data-i18n="optNavQuickfix"></h2>
+        <p class="muted" data-i18n="optQuickfixHelp"></p>
+        <p id="qf-unavailable" class="notice" hidden></p>
+        <div id="qf-controls">
+          <label class="check"><input type="checkbox" id="qf-enabled"> <span data-i18n="optQuickfixEnable"></span></label>
+          <button id="qf-check" data-i18n="optQuickfixCheckNow"></button>
+          <p id="qf-status" class="muted" role="status" aria-live="polite"></p>
+        </div>
+      </section>
+
+      <section id="backup" aria-labelledby="h-backup">
+        <h2 id="h-backup" data-i18n="optNavBackup"></h2>
+        <p class="muted" data-i18n="optBackupHelp"></p>
+        <div class="buttons">
+          <button id="export" data-i18n="optExport"></button>
+          <label class="button-like" for="import-file"><span data-i18n="optImport"></span></label>
+          <input id="import-file" type="file" accept="application/json,.json" class="visually-hidden">
+        </div>
+        <p id="backup-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section id="diagnostics" aria-labelledby="h-diag">
+        <h2 id="h-diag" data-i18n="optNavDiag"></h2>
+        <p class="muted" data-i18n="optDiagHelp"></p>
+        <table id="diag-table">
+          <thead><tr><th scope="col" data-i18n="optDiagFeature"></th><th scope="col" data-i18n="optDiagState"></th></tr></thead>
+          <tbody></tbody>
+        </table>
+        <pre id="diag-raw"></pre>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

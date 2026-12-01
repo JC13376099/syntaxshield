@@ -17,6 +17,7 @@ interface ListMeta {
   category: string;
   license: string;
   homepage: string;
+  testOnly?: boolean;
 }
 
 const root = process.cwd();
@@ -50,6 +51,7 @@ for (const target of targets) {
     fs.writeFileSync(path.join(outDir, `${l.id}.json`), JSON.stringify(l.rules));
     fs.writeFileSync(path.join(outDir, `${l.id}.cosmetic.json`), JSON.stringify(l.cosmetic));
     fs.writeFileSync(path.join(outDir, `${l.id}.scriptlets.json`), JSON.stringify(l.scriptlets));
+    fs.writeFileSync(path.join(outDir, `${l.id}.allow.json`), JSON.stringify(l.rules.filter((r) => r.action.type.startsWith('allow')).map((r) => r.id)));
     index.push({
       id: l.id,
       defaultEnabled: meta.defaultEnabled,
@@ -59,6 +61,7 @@ for (const target of targets) {
       scriptlets: l.report.converted.scriptlet,
       hasCosmetic: l.report.converted.cosmetic > 0,
       hasScriptlets: Object.keys(l.scriptlets.byHost).length > 0,
+      ...(meta.testOnly ? { testOnly: true } : {}),
     });
   }
   fs.writeFileSync(path.join(outDir, 'index.json'), JSON.stringify({ target, limits, lists: index }, null, 2) + '\n');

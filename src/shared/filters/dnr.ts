@@ -76,10 +76,6 @@ function actionOf(f: NetworkFilter): DnrAction {
   return { type: 'block' };
 }
 
-function escapeRegex(s: string): string {
-  return s.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-}
-
 /** Builds the condition without the URL pattern part. */
 function baseCondition(f: NetworkFilter): DnrCondition | string {
   const c: DnrCondition = {};
@@ -194,21 +190,23 @@ export function toDnrRules(filters: readonly NetworkFilter[], opts: DnrTargetOpt
     }
   }
 
+  // Grouped $removeparam: two plain urlFilter rules per parameter ("?p=" and "&p="), each removing
+  // the whole group in one redirect. No regex: Chrome skips regexes > 2 KB compiled (found in E2E,
+  // see tests/e2e/core.spec.ts "tracking parameters"), and regex rules are a scarce budget.
   for (const g of paramGroups.values()) {
     const params = [...g.params].sort();
-    const chunk = 40;
-    for (let i = 0; i < params.length; i += chunk) {
-      const part = params.slice(i, i + chunk);
-      if (regexCount >= opts.maxRegexRules) {
-        for (const p of part) dropped.push({ kind: 'unsupported', raw: `$removeparam=${p}`, reason: 'regex rule limit reached' });
+    for (const p of params) {
+      if (!/^[\x21-\x7e]+$/.test(p) || /[*^|]/.test(p)) {
+        dropped.push({ kind: 'unsupported', raw: `$removeparam=${p}`, reason: 'parameter name not usable in urlFilter' });
         continue;
       }
-      regexCount++;
-      out.push({
-        priority: g.priority,
-        action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: part } } } },
-        condition: { ...g.condition, regexFilter: `[?&](${part.map(escapeRegex).join('|')})=` },
-      });
+      for (const sep of ['?', '&']) {
+        out.push({
+          priority: g.priority,
+          action: { type: 'redirect', redirect: { transform: { queryTransform: { removeParams: params } } } },
+          condition: { ...g.condition, urlFilter: `${sep}${p}=` },
+        });
+      }
     }
   }
 

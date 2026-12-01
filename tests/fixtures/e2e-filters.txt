@@ -1,0 +1,8 @@
+! Title: SyntaxShield E2E test list (only in the chromium-test build)
+! SPDX-License-Identifier: GPL-3.0-or-later
+news.test##+js(set, canRunAds, true)
+news.test##+js(aopr, adblockDetector)
+news.test##+js(nostif, adblockCheck)
+news.test##+js(no-fetch-if, bait.js)
+news.test##+js(json-prune, adPlacements)
+||tracker.test^

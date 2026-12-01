@@ -4,14 +4,19 @@
 <script>
   // Pattern 1: page reads a property that a scriptlet aborts (abort-on-property-read).
   window.__ssResults = {};
+  // Writes results to <body> once it exists (scripts below run while parsing <head>).
+  function mark(key, value) {
+    if (document.body) document.body.dataset[key] = value;
+    else document.addEventListener('DOMContentLoaded', function () { document.body.dataset[key] = value; });
+  }
   try { window.__ssResults.abortRead = typeof window.adblockDetector === 'undefined' ? 'missing' : 'present'; }
   catch (e) { window.__ssResults.abortRead = 'aborted'; }
   // Pattern 2: set-constant target.
   window.__ssResults.constant = String(window.canRunAds);
   // Pattern 3: timer-based detection (no-setTimeout-if).
-  setTimeout(function adblockCheck() { document.body.dataset.timerFired = '1'; }, 10);
+  setTimeout(function adblockCheck() { mark('timerFired', '1'); }, 10);
   // Pattern 4: fetch bait (prevent-fetch).
-  fetch('/ads/bait.js').then(r => { document.body.dataset.fetchStatus = String(r.status); r.text().then(t => document.body.dataset.fetchBody = t); }, () => { document.body.dataset.fetchStatus = 'error'; });
+  fetch('/ads/bait.js').then(r => { mark('fetchStatus', String(r.status)); r.text().then(t => mark('fetchBody', t)); }, () => { mark('fetchStatus', 'error'); });
   // Pattern 5: JSON with ad payload (json-prune).
   window.__ssResults.json = JSON.stringify(JSON.parse('{"content":"ok","adPlacements":[1,2]}'));
 </script>

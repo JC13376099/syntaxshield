@@ -58,9 +58,10 @@ describe('DNR conversion', () => {
 
   it('groups $removeparam into a queryTransform redirect (unsafe rule)', () => {
     const { rules } = toDnrRules(parse('$removeparam=utm_source', '$removeparam=fbclid'), chromium);
-    expect(rules).toHaveLength(1);
-    expect(rules[0]!.action.redirect?.transform?.queryTransform?.removeParams).toEqual(['fbclid', 'utm_source']);
-    expect(rules[0]!.condition.regexFilter).toBe('[?&](fbclid|utm_source)=');
+    // Regression: a single grouped regex exceeded Chrome's 2 KB compiled-regex limit and was skipped.
+    expect(rules.map((r) => r.condition.urlFilter)).toEqual(['?fbclid=', '&fbclid=', '?utm_source=', '&utm_source=']);
+    expect(rules.every((r) => r.action.redirect?.transform?.queryTransform?.removeParams?.join() === 'fbclid,utm_source')).toBe(true);
+    expect(rules.every((r) => r.condition.regexFilter === undefined)).toBe(true);
     expect(isUnsafeRule(rules[0]!)).toBe(true);
   });
 
