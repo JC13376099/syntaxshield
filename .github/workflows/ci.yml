@@ -44,7 +44,7 @@ jobs:
         run: node tools/run.mjs tools/benchmark/run.ts --report-only
         env:
           E2E_CHANNEL: chromium
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@v7
         if: always()
         with:
           name: syntaxshield-${{ github.sha }}
