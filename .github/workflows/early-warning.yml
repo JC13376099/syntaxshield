@@ -23,7 +23,7 @@ jobs:
           - { name: msedge-beta, browser: edge, channel: msedge-beta }
           - { name: msedge-dev, browser: edge, channel: msedge-dev }
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
@@ -74,7 +74,7 @@ jobs:
       matrix:
         channel: [beta, nightly]
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
       - uses: actions/setup-node@v4
         with:
           node-version: 22
