@@ -19,6 +19,8 @@ const arg = (n: string, d: number) => {
 };
 const RUNS = arg('--runs', 5);
 const PAGES = Math.min(arg('--pages', PAGE_COUNT), PAGE_COUNT);
+/** CPU slowdown factor (CDP) to reproduce slow CI runners locally; 1 = off. */
+const CPU = arg('--cpu-throttle', 1);
 const thresholds = JSON.parse(fs.readFileSync('tools/benchmark/thresholds.json', 'utf8')) as {
   maxLoadOverheadPercent: number;
   maxIdleMemoryMB: number;
@@ -44,6 +46,7 @@ async function launchPlain(port: number): Promise<BrowserContext> {
 
 async function loadTime(context: BrowserContext, url: string): Promise<number> {
   const page = await context.newPage();
+  if (CPU > 1) await (await context.newCDPSession(page)).send('Emulation.setCPUThrottlingRate', { rate: CPU });
   await page.goto(url, { waitUntil: 'load' });
   const t = await page.evaluate(() => {
     const nav = performance.getEntriesByType('navigation')[0] as PerformanceNavigationTiming;

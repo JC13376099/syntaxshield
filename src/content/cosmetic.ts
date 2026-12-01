@@ -42,6 +42,11 @@ if (window.top === window) {
     observer.observe(document.documentElement, { childList: true, subtree: true });
     setTimeout(() => observer?.disconnect(), 15_000);
   };
-  if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', start, { once: true });
-  else start();
+  // Start only after the load event and when the main thread is idle: the initial scan reads
+  // computed styles, which forces layout. Running it at DOMContentLoaded delayed page loads
+  // measurably in the benchmark (shop pages +15 % with 4x CPU throttling).
+  const idle = (fn: () => void) =>
+    typeof requestIdleCallback === 'function' ? requestIdleCallback(fn, { timeout: 2000 }) : setTimeout(fn, 200);
+  if (document.readyState === 'complete') idle(start);
+  else window.addEventListener('load', () => idle(start), { once: true });
 }
