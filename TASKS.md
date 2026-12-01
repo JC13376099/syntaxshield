@@ -3,7 +3,7 @@
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
 **Binding spec:** docs/SPEC.md (amendments A1–A34). **Phase 0:** docs/policy-review.md (review #1 and pre-submission repeat #2, both 2026-12-01; #2: no verdict changed).
 **Last session:** 2026-12-01.
-**Next step:** unlisted store beta 0.9.0 (decided 2026-12-01, A34) – packages, privacy page, Firefox self-distribution and submission sheet (`docs/store/beta-submission.md`) are ready; waiting for the maintainer: controller details for `site/privacy.html`, D5, developer accounts, then submission. Also open: D5 (trademark search) and D7 (legal review of CLA + COPYING.APPSTORE) – both maintainer tasks; CWS inquiry (D2) to send; manual checklist (permission prompts, right-click menu, real sites after consent, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
+**Next step:** unlisted store beta 0.9.0 (decided 2026-12-01, A34) – packages, privacy page, Firefox self-distribution and submission sheet (`docs/store/beta-submission.md`) are ready; controller details entered 2026-12-01 (privacy e-mail to be replaced later by the maintainer); waiting for the maintainer: D5, developer accounts, then submission. Also open: D5 (trademark search) and D7 (legal review of CLA + COPYING.APPSTORE) – both maintainer tasks; CWS inquiry (D2) to send; manual checklist (permission prompts, right-click menu, real sites after consent, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
@@ -50,7 +50,7 @@
 | — | Firefox build + web-ext lint | ✅ | ✅ lint 0 errors; `web-ext run` loads in Firefox 161; automated test pages via WebDriver BiDi (`npm run test:firefox`, also in CI) 7/7 |
 | — | Reproducible build | ✅ | ✅ locally byte-identical | also checked in CI |
 | — | CI: build/test/zip/lint/E2E, weekly lists, quick-fix signing, CLA | ✅ | ✅ GitHub repo JC13376099/syntaxshield: CI green (109 unit, 36 E2E, repro, lint, benchmark +3.3 % / 4.6 MB / 38 ms); scheduled workflows (watcher, lists, early warning) not yet run; quick-fix signing waits for a key (QUICKFIX_READY) |
-| — | Docs: README DE/EN, permissions, privacy draft, store texts, reviewer notes, admin, checklist, THIRD_PARTY_NOTICES, CONTRIBUTING, CLA draft | ✅ | n/a | privacy policy: fill in controller details |
+| — | Docs: README DE/EN, permissions, privacy draft, store texts, reviewer notes, admin, checklist, THIRD_PARTY_NOTICES, CONTRIBUTING, CLA draft | ✅ | n/a | privacy policy: controller details entered 2026-12-01 |
 | — | Repeat Phase 0 before submission (✅ #2) + manual keyboard pass / 10 real websites (checklist) | ✅ | ◐ | Automated: keyboard pass + dark mode (`keyboard.spec.ts`), 10 real sites before consent (`tools/realsites.ts`, 2026-12-01: no breakage). Still manual: permission prompts, real right-click menu, real sites after accepting consent, Chrome on-click flow |
 | — | Screenshots for stores | ✅ | n/a | `docs/store/screenshots/` 4×DE + 4×EN 1280x800 (`node tools/run.mjs tools/screenshots.ts`) |
 

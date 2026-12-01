@@ -15,7 +15,7 @@ self-distribution (https://extensionworkshop.com/documentation/publish/self-dist
 
 | # | Step | Status |
 |---|---|---|
-| 1 | Controller details in `site/privacy.html` (replace the `TODO-CONTROLLER` placeholders) → privacy page goes live at https://jc13376099.github.io/syntaxshield/privacy.html | ☐ |
+| 1 | Controller details in `site/privacy.html` (replace the `TODO-CONTROLLER` placeholders) → privacy page goes live at https://jc13376099.github.io/syntaxshield/privacy.html | ✅ entered 2026-12-01 (e-mail to be replaced later) |
 | 2 | D5 trademark search "SyntaxShield" (DPMA/EUIPO) | ☐ |
 | 3 | Developer accounts: Chrome Web Store (one-time 5 USD), Microsoft Partner Center (free), addons.mozilla.org (free) | ☐ |
 | 4 | Build the packages: `npm ci`, `npm run compile`, `node tools/run.mjs tools/build.ts --target chromium --zip`, `… --target firefox --zip` → `artifacts/syntaxshield-chromium-0.9.0.zip`, `artifacts/syntaxshield-firefox-0.9.0.zip` | ✅ built locally 2026-12-01 |
