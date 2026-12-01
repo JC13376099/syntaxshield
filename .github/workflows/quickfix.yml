@@ -62,7 +62,7 @@ jobs:
             echo "::warning::site/privacy.html still has placeholders (TODO-CONTROLLER) - not published"
             rm site/privacy.html
           fi
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@v5
         with:
           path: site
       # deploy-pages looked up the artifact 0.5 s after the upload and found none (twice on
