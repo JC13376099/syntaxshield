@@ -69,4 +69,4 @@ jobs:
       # 2026-12-01, runs 46684099136 and 46735970851). Give the artifact API time to list it.
       - name: Wait until the Pages artifact is listed
         run: sleep 20
-      - uses: actions/deploy-pages@v4
+      - uses: actions/deploy-pages@v5
