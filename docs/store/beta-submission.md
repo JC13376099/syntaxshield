@@ -19,7 +19,7 @@ self-distribution (https://extensionworkshop.com/documentation/publish/self-dist
 | 2 | D5 trademark search "SyntaxShield" (DPMA/EUIPO) | ☐ |
 | 3 | Developer accounts: Chrome Web Store (one-time 5 USD), Microsoft Partner Center (free), addons.mozilla.org (free) | ☐ |
 | 4 | Build the packages: `npm ci`, `npm run compile`, `node tools/run.mjs tools/build.ts --target chromium --zip`, `… --target firefox --zip` → `artifacts/syntaxshield-chromium-0.9.0.zip`, `artifacts/syntaxshield-firefox-0.9.0.zip` | ✅ built locally 2026-12-01 |
-| 5 | Source archive for AMO: `git archive --format=zip -o artifacts/syntaxshield-source-0.9.0.zip HEAD` | ☐ |
+| 5 | Source archive for AMO: `git archive --format=zip -o artifacts/syntaxshield-source-0.9.0.zip HEAD` | ✅ 2026-12-01 from 0a60bf1; clean rebuild from the archive is byte-identical (firefox sha256 `0eb3647a…927c`, chromium `5d32da31…b8e2`) |
 
 ## Common field values
 
