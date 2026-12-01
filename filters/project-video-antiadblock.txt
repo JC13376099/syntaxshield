@@ -19,3 +19,7 @@ chefkoch.de##.ad-wrapper
 ! from cs4.wettercomassets.com and only fires in regular (non-headless) browsers. The page works
 ! without it. Found 2026-12-01; test: tests/pages/sites/www.wetter.com/.
 ||health.wetter.com^$script
+! A second path: an inline script in the page HTML, guarded by `if (window.cmpBlock)`, draws the
+! same ads. Inline code cannot be blocked by network rules; pinning cmpBlock to false skips it
+! (scriptlet, from mode Optimal). cmpBlock has no other use in the page (checked 2026-12-01).
+wetter.com##+js(set-constant, cmpBlock, false)

@@ -73,7 +73,8 @@ test('site fix: chefkoch.de ad reinsertion script from the image CDN is blocked,
   await expect.poll(() => page.locator('.ad-wrapper').evaluate((el) => getComputedStyle(el).display)).toBe('none');
 });
 
-test('site fix: wetter.com ad reinsertion loader is blocked, the site bundle still loads (M21)', async ({ context, mock }) => {
+test('site fix: wetter.com ad reinsertion loader is blocked, the site bundle still loads (M21)', async ({ context, extPage, mock }) => {
+  await sendMessage(extPage, { type: 'site:setMode', host: 'www.wetter.com', mode: 'optimal' });
   const page = await context.newPage();
   await page.goto('http://www.wetter.com/reinsertion.html');
   await expect(page.locator('#content')).toBeVisible();
@@ -82,4 +83,6 @@ test('site fix: wetter.com ad reinsertion loader is blocked, the site bundle sti
   // own bundle (proxy answers *.js with window.__thirdPartyLoaded = true)
   expect(mock.requests.some((u) => u.endsWith('/assets/3.app.js'))).toBe(true);
   expect(await page.evaluate(() => (window as unknown as { __thirdPartyLoaded?: boolean }).__thirdPartyLoaded)).toBe(true);
+  // inline reinsertion guarded by window.cmpBlock is skipped (scriptlet set-constant, Optimal)
+  expect(await page.locator('body').getAttribute('data-reinserted')).toBeNull();
 });

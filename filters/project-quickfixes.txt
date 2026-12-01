@@ -12,3 +12,4 @@ chefkoch.de##.ad-wrapper
 ! wetter.com ad reinsertion loader (2026-12-01; test: tests/pages/sites/www.wetter.com/,
 ! E2E "site fix: wetter.com ad reinsertion"; also in filters/project-video-antiadblock.txt).
 ||health.wetter.com^$script
+wetter.com##+js(set-constant, cmpBlock, false)

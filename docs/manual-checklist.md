@@ -21,6 +21,15 @@ install flow (12), and a quick visual look at the picker in dark mode.
 
 ## Results
 
+### 2026-12-01 – recheck after the site fixes (extension reloaded in all browsers)
+
+Chrome (maintainer profile): chefkoch.de and wetter.com ad-free. Edge (visible test browser, after consent):
+chefkoch.de ad-free in Basis and Optimal; wetter.com ad-free in Optimal only. wetter.com has a second
+reinsertion path, an inline script guarded by `window.cmpBlock`; fixed with the scriptlet
+`wetter.com##+js(set-constant, cmpBlock, false)` (Optimal), 3/3 runs clean, home and city page work.
+**Limit:** in Basis (no site access, no scriptlets by design, spec M3) wetter.com can still show reinserted ads.
+Firefox (visible, store build, Basis): both sites without reinserted ads.
+
 ### 2026-12-01 – real websites after consent, maintainer's Chrome (driven by Claude, consent accepted with approval)
 
 spiegel.de: no ads, no ad-blocker notice. youtube.com: no ad slots, video started without pre-roll. otto.de and
