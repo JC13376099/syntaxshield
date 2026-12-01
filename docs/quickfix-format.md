@@ -71,7 +71,7 @@ Payload:
 
 1. ✅ (checked 2026-12-01) Repository → Settings → Pages → Source: **GitHub Actions**.
 2. ✅ (checked 2026-12-01) Environment `quickfix-release` has required reviewers.
-3. Settings → Secrets and variables → Actions → Variables: `QUICKFIX_READY` = `true`.
-4. Actions → `quickfix` → Run workflow → approve the deployment.
-5. Check `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` and, in the extension,
+3. ✅ (2026-12-01) Settings → Secrets and variables → Actions → Variables: `QUICKFIX_READY` = `true`.
+4. ✅ (2026-12-01, run 46663216076) Actions → `quickfix` → Run workflow → approve the deployment.
+5. ✅ (2026-12-01, version 1 verified) Check `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` and, in the extension,
    Settings → Quick fixes → "Jetzt prüfen".

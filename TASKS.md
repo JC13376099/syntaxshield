@@ -12,7 +12,7 @@
 | D1 | Firefox minimum version: 128 or 140 | 140 | **decided 2026-12-01: 140** (A26) |
 | D2 | Scriptlets from subscribed lists on CWS | as specified, plus a written inquiry to CWS | **decided 2026-12-01:** as specified + inquiry; if CWS says no → off in the Chrome build only (A33). Inquiry text: `docs/store/cws-inquiry.md` – **maintainer sends it** before the R2 submission; answer pending |
 | D3 | GPL vs. App Store | App Store exception; only non-GPL-only lists | **decided 2026-12-01:** additional permission `COPYING.APPSTORE` (draft, legal review with D7); Safari build leaves out GPL-only third-party lists (uBO filters, uBO privacy) – enforced in the compiler (A33) |
-| D4 | Hosting for the quick-fix channel | GitHub Pages | **decided 2026-12-01:** GitHub Pages `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` (A33). Pages enabled; key set up 2026-12-01; go-live = `QUICKFIX_READY` |
+| D4 | Hosting for the quick-fix channel | GitHub Pages | **decided 2026-12-01:** GitHub Pages `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` (A33). live since 2026-12-01 |
 | D5 | Trademark search for "SyntaxShield" (DPMA/EUIPO) | before submission | open |
 | D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | **decided 2026-12-01:** accepted – features hidden and documented (A33) |
 | D7 | Review the CLA draft docs/CLA.md and `COPYING.APPSTORE` (legal review) | lawyer review before accepting outside contributions / before R3 | open – maintainer |
@@ -42,7 +42,7 @@
 | M9 | Element picker (mouse + keyboard) | ✅ | ✅ E2E | regression: Enter in closed shadow root |
 | M10 | Settings (lists, own filters, exceptions, import/export) | ✅ | ✅ E2E + axe | file picker for import/export manual only |
 | M11 | Dynamic rules / exceptions | ✅ | ✅ E2E + unit | |
-| M12 | Quick-fix channel (Ed25519, rollback, expiry) | ✅ | ✅ unit + local sign/verify with the production key (valid accepted; tampered, unknown key, rollback rejected) | production key k20261201 since 2026-12-01: public key in `quickfix-keys.ts`, private key only as GitHub secret. Pages (source: Actions) and the reviewer-protected environment `quickfix-release` already exist. **Go-live (maintainer):** set repository variable `QUICKFIX_READY=true`, run `quickfix.yml`, approve (docs/quickfix-format.md) |
+| M12 | Quick-fix channel (Ed25519, rollback, expiry) | ✅ | ✅ unit + local sign/verify with the production key (valid accepted; tampered, unknown key, rollback rejected) | production key k20261201 since 2026-12-01: public key in `quickfix-keys.ts`, private key only as GitHub secret. **Live since 2026-12-01:** `QUICKFIX_READY=true`, first run approved by the maintainer; `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` version 1 (empty groups) verified – signature valid, and the extension fetched and accepted it (repeat check = "nothing new"). Re-signed weekly; each run needs the maintainer's approval |
 | M13 | Output modules chromium/firefox/safari, one parser | ✅ | ✅ unit | Safari module unverified on a device |
 | M14 | Self-test / diagnostics | ✅ | ✅ E2E | |
 | M17 | Context menu, eraser, pause | ✅ | ✅ E2E (3 tests, via E2E-only hook) | Real right-click menu: manual checklist |
