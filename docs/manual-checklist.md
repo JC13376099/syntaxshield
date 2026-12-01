@@ -4,9 +4,30 @@ Browsers: Edge, Opera, Firefox, Chrome. Safari joins from Release 3.
 
 Already automated (no need to repeat by hand):
 - E2E suite on Edge, Opera and Chromium (CI): steps 2, 5, 10, 11.
+- Keyboard pass and dark mode (`tests/e2e/keyboard.spec.ts`, CI): steps 6 and 7 for popup and settings –
+  every visible control is reachable by Tab, has a visible focus ring (≥ 2 px), the mode switch works with
+  arrow keys and the on/off switch with Space; the page background follows light/dark. The picker keyboard
+  path (Esc, Enter, arrows) is in `core.spec.ts`.
 - Firefox: install plus local test pages (`npm run test:firefox`, CI).
+- Step 9, part 1: `node tools/run.mjs tools/realsites.ts` loads 10 real sites without the extension, in
+  Basis and in Optimal, and compares loading, visible text, script errors and blocked requests
+  (report + screenshots in `test-results/realsites/`). It does **not** click consent banners, so many
+  sites stay in their pre-consent state with little advertising loaded.
 
-Still manual: permission prompts (3, 4), keyboard pass (6), dark mode (7), real right-click menu (8), 10 real websites (9), Chrome on-click install flow (12).
+Still manual: permission prompts (3, 4), real right-click menu (8), step 9 part 2 (after accepting the
+consent banner as a normal user would: are ads reduced, does the site still work?), Chrome on-click
+install flow (12), and a quick visual look at the picker in dark mode.
+
+## Results
+
+### 2026-12-01 – real websites, automated part (Edge 158, headless, de-DE)
+
+All 10 sites loaded in all three variants; no site lost visible text with the extension; no new script
+errors except one on tagesschau.de (Basis and Optimal, page still complete). Verdict: no breakage before
+consent. Limits: reddit.com blocks headless browsers (also without the extension); web.de and
+wetter.com show a consent / pay-or-accept wall, which the extension does not touch (S2 only hides
+plain cookie banners, it never clicks). Blocked requests before consent: otto.de 19, duckduckgo.com 16,
+chefkoch.de 5, web.de 4, others 0–2.
 
 | # | Step | Edge | Opera | Firefox | Chrome |
 |---|---|---|---|---|---|
