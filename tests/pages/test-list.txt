@@ -1,0 +1,10 @@
+! Title: E2E Abo-Liste
+! SPDX-License-Identifier: GPL-3.0-or-later
+||sub-blocked.test^
+news.test##.sponsored-box
+news.test##+js(set, canRunAds, true)
+news.test##+js(acs, eval)
+news.test#%#alert(1)
+news.test##+js(set, x)
+||bad.test^$popup
+!#include other.txt

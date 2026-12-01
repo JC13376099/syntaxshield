@@ -51,6 +51,17 @@
         <p class="muted" data-i18n="optListsHelp"></p>
         <p id="capacity" class="muted"></p>
         <ul id="list-items" class="plain"></ul>
+
+        <h3 id="h-subs" data-i18n="optSubsTitle"></h3>
+        <p class="muted" data-i18n="optSubsHelp"></p>
+        <form id="add-sub" class="inline">
+          <label for="sub-url" class="visually-hidden" data-i18n="optSubsUrl"></label>
+          <input id="sub-url" type="url" inputmode="url" data-i18n-placeholder="optSubsUrl" autocomplete="off" aria-describedby="sub-status">
+          <button type="submit" data-i18n="optSubsAdd"></button>
+        </form>
+        <p id="sub-status" role="status" aria-live="polite"></p>
+        <p id="sub-capacity" class="muted"></p>
+        <ul id="sub-items" class="plain subs" aria-labelledby="h-subs"></ul>
       </section>
 
       <section id="custom" aria-labelledby="h-custom">

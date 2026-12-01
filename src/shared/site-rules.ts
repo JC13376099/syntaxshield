@@ -40,6 +40,8 @@ export interface CompiledFilters {
   cosmetic: CosmeticData;
   scriptlets: ScriptletData;
   issues: ValidationIssue[];
+  /** Rules dropped because the capacity (maxRules) was exhausted. */
+  truncated: number;
 }
 
 /** Parses user/quick-fix filter text into dynamic rules + cosmetic/scriptlet data. */
@@ -71,11 +73,13 @@ export function compileFilterLines(
     issues.push({ line: idx + 1, text: d.raw, reason: d.reason });
   }
   let rules = dnr.rules;
+  let truncated = 0;
   if (rules.length > opts.maxRules) {
+    truncated = rules.length - opts.maxRules;
     issues.push({ line: 0, text: '', reason: `rule capacity exceeded: ${rules.length} > ${opts.maxRules}` });
     rules = rules.slice(0, opts.maxRules);
   }
-  return { rules, cosmetic: buildCosmeticData(cosmetic), scriptlets: buildScriptletData(scriptlets), issues };
+  return { rules, cosmetic: buildCosmeticData(cosmetic), scriptlets: buildScriptletData(scriptlets), issues, truncated };
 }
 
 export interface ScriptRegistration {

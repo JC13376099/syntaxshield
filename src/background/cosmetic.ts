@@ -7,6 +7,17 @@ import { modeAtLeast, resolveMode, type Settings } from '../shared/settings';
 import { runScriptletCalls } from '../scriptlets/runtime';
 import { compileCustom, compileQuickfix } from './apply';
 import { getListIndex } from './state';
+import { loadSubscriptionData } from './subscriptions';
+
+/** Cosmetic/scriptlet data of enabled subscriptions (M16), precomputed at download time. */
+async function subscriptionDatas(settings: Settings) {
+  const data = await loadSubscriptionData();
+  const enabled = settings.subscriptions.filter((s) => s.enabled).map((s) => data[s.url]).filter((d) => d !== undefined);
+  return {
+    cosmetic: enabled.map((d) => d.cosmetic).filter((c): c is CosmeticData => c !== null),
+    scriptlets: enabled.map((d) => d.scriptlets).filter((s): s is NonNullable<typeof s> => s !== null),
+  };
+}
 
 const cache = new Map<string, Promise<CosmeticData>>();
 
@@ -31,6 +42,7 @@ export async function selectorsForHost(settings: Settings, hostname: string): Pr
     const ids = index.lists.filter((l) => l.hasCosmetic && settings.enabledLists.includes(l.id)).map((l) => l.id);
     datas.push(...(await Promise.all(ids.map(loadCosmetic))));
     if (settings.quickfixEnabled) datas.push((await compileQuickfix()).cosmetic);
+    datas.push(...(await subscriptionDatas(settings)).cosmetic);
   }
   // Own rules are always specific; generic selectors only in mode "complete".
   const own = selectorsFor([custom.cosmetic], hostname, true);
@@ -61,6 +73,7 @@ export async function injectCosmetic(settings: Settings, tabId: number, frameId:
     const custom = await compileCustom(settings);
     const datas = [custom.scriptlets];
     if (settings.quickfixEnabled) datas.push((await compileQuickfix()).scriptlets);
+    datas.push(...(await subscriptionDatas(settings)).scriptlets);
     const calls = scriptletsFor(datas, hostname);
     if (calls.length) {
       await ext.scripting

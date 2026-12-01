@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
-// Settings page (M10, M14 diagnostics, M12 toggle). Plain DOM.
+// Settings page (M10, M14 diagnostics, M12 toggle, M16 subscriptions). Plain DOM.
 
 import { ext } from '../platform/browser';
+import { FEATURES } from '../shared/features';
+import { checkListUrl, type ListReport } from '../shared/subscriptions';
 import { normalizeHostname } from '../shared/filters/parser';
 import { localize, send, t } from '../shared/i18n';
 import type { ApplyStatus, Diagnostics, ValidationIssue } from '../shared/messages';
@@ -132,10 +134,70 @@ async function renderDiagnostics(): Promise<void> {
   $('qf-status').textContent = qf.version ? t('optQuickfixStatus', [String(qf.version), qf.lastCheck ?? '–']) : qf.lastError ?? '';
 }
 
+// ---- Subscriptions (M16) --------------------------------------------------------------------
+
+interface SubView {
+  url: string;
+  enabled: boolean;
+  title: string | null;
+  fetchedAt: string | null;
+  nextRefresh: string | null;
+  error: string | null;
+  report: ListReport | null;
+  active: { rules: number; truncated: number; skipped?: number };
+}
+
+const fmtDate = (iso: string | null) => (iso ? new Date(iso).toLocaleString(ext.i18n.getUILanguage()) : '–');
+
+function subReport(r: ListReport): HTMLElement {
+  const reasons = Object.entries(r.droppedByReason).sort((a, b) => b[1] - a[1]);
+  return el(
+    'details',
+    {},
+    el('summary', { textContent: t('optSubsReport') }),
+    el('p', { textContent: t('optSubsReportCounts', [String(r.totalFilters), String(r.accepted), String(r.network), String(r.cosmetic), String(r.scriptlets), String(r.dropped)]) }),
+    ...(reasons.length ? [el('ul', { className: 'issues' }, ...reasons.map(([k, n]) => el('li', { textContent: `${k}: ${n}` })))] : []),
+    ...(r.rejectedScriptlets.length
+      ? [el('p', { textContent: t('optSubsRejectedScriptlets', String(r.rejectedScriptlets.length)) }), el('ul', { className: 'issues' }, ...r.rejectedScriptlets.slice(0, 20).map((s) => el('li', {}, el('code', { textContent: s }))))]
+      : []),
+  );
+}
+
+async function renderSubscriptions(): Promise<void> {
+  const subs = await send<SubView[]>({ type: 'subs:get' });
+  const items = subs.map((s) => {
+    const box = el('input', { type: 'checkbox', checked: s.enabled, ariaLabel: `${t('optSubsEnabled')}: ${s.title ?? s.url}` });
+    box.addEventListener('change', () => void send({ type: 'subs:toggle', url: s.url, enabled: box.checked }).then(load));
+    const refresh = el('button', { textContent: t('optSubsRefresh'), ariaLabel: `${t('optSubsRefresh')}: ${s.title ?? s.url}` });
+    refresh.addEventListener('click', () => {
+      void send<{ result: string }>({ type: 'subs:refresh', url: s.url }).then(async (r) => {
+        $('sub-status').textContent = r.result === 'not-due' ? t('optSubsNotDue', fmtDate(s.nextRefresh)) : r.result === 'error' ? t('optSubsFetchError') : t('optSaved');
+        await load();
+      });
+    });
+    const remove = el('button', { textContent: t('optRemove'), ariaLabel: `${t('optRemove')}: ${s.title ?? s.url}` });
+    remove.addEventListener('click', () => void send({ type: 'subs:remove', url: s.url }).then(load));
+    const lines: (Node | string)[] = [
+      el('div', { className: 'head' }, el('label', { className: 'check' }, box, el('strong', { textContent: s.title ?? s.url })), el('span', {}, refresh, ' ', remove)),
+      el('div', { className: 'url muted', textContent: s.url }),
+      el('div', { className: 'muted', textContent: `${t('optSubsActive', String(s.active.rules))} · ${t('optSubsLastFetch', fmtDate(s.fetchedAt))}` }),
+    ];
+    if (s.active.truncated > 0) lines.push(el('div', { className: 'warn', role: 'alert', textContent: t('optSubsCapacityExceeded', String(s.active.truncated)) }));
+    if (s.active.skipped) lines.push(el('div', { className: 'warn', textContent: t('optSubsSkipped', String(s.active.skipped)) }));
+    if (s.error) lines.push(el('div', { className: 'warn', textContent: `${t('optSubsFetchError')} (${s.error})` }));
+    if (s.report) lines.push(subReport(s.report));
+    return el('li', {}, ...lines);
+  });
+  $('sub-items').replaceChildren(...items);
+  const status = state.applyStatus;
+  $('sub-capacity').textContent = status ? t('optSubsCapacity', [String(Math.max(0, status.dynamicLimit - status.dynamicRules)), String(status.dynamicLimit)]) : '';
+}
+
 async function load(): Promise<void> {
   state = await send<SettingsResponse>({ type: 'settings:get' });
   await renderGeneral();
   await renderLists();
+  await renderSubscriptions();
   renderSites();
   await renderDiagnostics();
   showApplyStatus(state.applyStatus);
@@ -195,6 +257,34 @@ $('qf-enabled').addEventListener('change', () => {
   const box = $('qf-enabled') as HTMLInputElement;
   const gate = box.checked ? ext.permissions.request({ origins: [QUICKFIX_ORIGIN] }).catch(() => false) : Promise.resolve(true);
   void gate.then((granted) => update({ quickfixEnabled: box.checked && granted }));
+});
+
+$('add-sub').addEventListener('submit', (e) => {
+  e.preventDefault();
+  const input = $('sub-url') as HTMLInputElement;
+  const check = checkListUrl(input.value, FEATURES.allowTestHttpLists);
+  if (!check.ok) {
+    $('sub-status').textContent = t(check.reason === 'https' ? 'optSubsHttpsOnly' : 'optSubsInvalid');
+    input.setAttribute('aria-invalid', 'true');
+    return;
+  }
+  input.removeAttribute('aria-invalid');
+  // Host permission for exactly this list's origin, requested inside the user gesture.
+  void ext.permissions
+    .request({ origins: [check.origin] })
+    .catch(() => false)
+    .then(async (granted) => {
+      if (!granted) {
+        $('sub-status').textContent = t('optSubsPermissionDenied');
+        return;
+      }
+      $('sub-status').textContent = t('optSubsLoading');
+      const r = await send<{ ok: boolean; reason?: string }>({ type: 'subs:add', url: check.url });
+      const msgKey: Record<string, string> = { duplicate: 'optSubsDuplicate', 'too-many': 'optSubsTooMany', fetch: 'optSubsFetchError', permission: 'optSubsPermissionDenied', https: 'optSubsHttpsOnly' };
+      $('sub-status').textContent = r.ok ? t('optSubsAdded') : t(msgKey[r.reason ?? ''] ?? 'optSubsInvalid');
+      if (r.ok) input.value = '';
+      await load();
+    });
 });
 
 $('qf-check').addEventListener('click', () => {

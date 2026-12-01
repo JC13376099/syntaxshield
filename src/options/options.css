@@ -30,3 +30,10 @@ pre { white-space: pre-wrap; font-size: 12px; background: var(--bg-soft); paddin
   .layout { grid-template-columns: 1fr; }
   nav ul { position: static; display: flex; flex-wrap: wrap; }
 }
+h3 { font-size: 16px; margin: 18px 0 6px; }
+.subs li { display: block; }
+.subs .head { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between; }
+.subs .url { font-size: 12.5px; overflow-wrap: anywhere; }
+.subs details { margin-top: 6px; }
+.subs summary { cursor: pointer; }
+.subs .warn { color: var(--danger); }

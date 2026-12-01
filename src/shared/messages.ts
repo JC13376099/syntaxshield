@@ -14,7 +14,12 @@ export type Request =
   | { type: 'picker:save'; selector: string }
   | { type: 'filters:validate'; text: string }
   | { type: 'diag:get' }
-  | { type: 'quickfix:check' };
+  | { type: 'quickfix:check' }
+  | { type: 'subs:get' }
+  | { type: 'subs:add'; url: string }
+  | { type: 'subs:remove'; url: string }
+  | { type: 'subs:toggle'; url: string; enabled: boolean }
+  | { type: 'subs:refresh'; url: string };
 
 export interface SiteInfo {
   host: string | null;
@@ -38,6 +43,8 @@ export interface ApplyStatus {
   errors: string[];
   dynamicRules: number;
   dynamicLimit: number;
+  /** Per subscription URL: active rules and rules that did not fit (M16 capacity report). */
+  subscriptions?: Record<string, { rules: number; truncated: number; skipped?: number }>;
 }
 
 export interface Diagnostics {

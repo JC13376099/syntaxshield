@@ -45,7 +45,7 @@ node tools/run.mjs tools/build.ts --target safari          # input for safari-we
   - "Element ausblenden" (element picker);
   - Settings.
 - **Modes:** Basic needs no site access. Optimal and Complete ask for access to the site (or all sites) and add element hiding, scriptlets and tracking-parameter removal.
-- **Settings:** default mode, filter lists, own filters with syntax check, sites/exceptions, quick fixes (opt-in), JSON import/export, diagnostics.
+- **Settings:** default mode, filter lists, **subscribed lists by https URL** (with list report and capacity display), own filters with syntax check, sites/exceptions, quick fixes (opt-in), JSON import/export, diagnostics.
 - **Context menu:** "Element blockieren", "Element entfernen" (until reload), "Diese Website pausieren".
 
 ### Tests
@@ -113,7 +113,7 @@ node tools/run.mjs tools/build.ts --target safari          # Eingabe für safari
   - „Element ausblenden“ (Element-Picker);
   - „Einstellungen“.
 - **Modi:** „Basis“ braucht keinen Zugriff auf Websites. „Optimal“ und „Komplett“ fragen nach Zugriff auf die Website (oder auf alle Websites). Sie blenden zusätzlich Elemente aus, setzen Scriptlets ein und entfernen Tracking-Parameter.
-- **Einstellungen:** Standardmodus, Filterlisten, eigene Filter mit Syntaxprüfung, Websites/Ausnahmen, Schnellkorrekturen (Opt-in), Import/Export als JSON, Diagnose.
+- **Einstellungen:** Standardmodus, Filterlisten, **Listen-Abos per https-Adresse** (mit Listenbericht und Kapazitätsanzeige), eigene Filter mit Syntaxprüfung, Websites/Ausnahmen, Schnellkorrekturen (Opt-in), Import/Export als JSON, Diagnose.
 - **Kontextmenü:** „Element blockieren“, „Element entfernen“ (bis zum Neuladen), „Diese Website pausieren“.
 
 ### Tests

@@ -24,6 +24,15 @@ export async function startProxy(): Promise<ProxyServer> {
   const server = http.createServer((req, res) => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
     requests.push(url.href);
+    // Generated large filter list for the M16 capacity test: n distinct (non-mergeable) rules.
+    if (url.pathname === '/generated/big-list.txt') {
+      const n = Number(url.searchParams.get('n') ?? '100');
+      const lines = ['! Title: Big generated list'];
+      for (let i = 0; i < n; i++) lines.push(`/sub-bigpath-${i}.js`); // not /…/ (that would be a regex filter)
+      res.writeHead(200, { 'Content-Type': 'text/plain; charset=utf-8' });
+      res.end(lines.join('\n'));
+      return;
+    }
     if (url.hostname.endsWith('.test') && !url.pathname.startsWith('/ads/')) {
       const file = path.join(PAGES, path.normalize(url.pathname === '/' ? '/news.html' : url.pathname));
       if (file.startsWith(PAGES) && fs.existsSync(file) && fs.statSync(file).isFile()) {

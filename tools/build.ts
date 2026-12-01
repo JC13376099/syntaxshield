@@ -64,7 +64,7 @@ async function buildTarget(target: BuildTarget): Promise<void> {
     legalComments: 'none' as const,
     logLevel: 'warning' as const,
     banner: { js: BANNER },
-    define: { __TARGET__: JSON.stringify(rulesTarget) },
+    define: { __TARGET__: JSON.stringify(rulesTarget), __E2E__: JSON.stringify(target === 'chromium-test') },
   };
 
   await build({

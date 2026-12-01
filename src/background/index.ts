@@ -11,6 +11,11 @@ import { applyAll } from './apply';
 import { injectCosmetic, injectSelector } from './cosmetic';
 import { availableStaticRules, conditionKeys, detectFeatures, runtimeLimits } from './features';
 import { checkQuickfix, QUICKFIX_ALARM, quickfixConfigured, scheduleQuickfix } from './quickfix';
+import { FEATURES } from '../shared/features';
+import { checkListUrl, MAX_SUBSCRIPTIONS, nextRefresh } from '../shared/subscriptions';
+import {
+  loadSubscriptionData, pruneSubscriptionData, refreshDueSubscriptions, refreshSubscription, scheduleSubscriptions, SUBSCRIPTIONS_ALARM,
+} from './subscriptions';
 import {
   getDefaults, getListIndex, getTabFlag, loadApplyStatus, loadQuickfixState, loadSettings, saveSettings,
 } from './state';
@@ -19,8 +24,10 @@ const apply = () => applyAll(loadSettings);
 
 async function updateSettings(next: Settings) {
   await saveSettings(next);
+  await pruneSubscriptionData(next.subscriptions.map((s) => s.url));
   const status = await apply();
   await scheduleQuickfix();
+  await scheduleSubscriptions();
   return status;
 }
 
@@ -44,14 +51,15 @@ ext.runtime.onInstalled.addListener((details) => {
 ext.runtime.onStartup.addListener(() => {
   void apply();
   void scheduleQuickfix();
+  void scheduleSubscriptions();
 });
 
 ext.permissions.onAdded.addListener(() => void apply());
 ext.permissions.onRemoved.addListener(() => void apply());
 
 ext.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name !== QUICKFIX_ALARM) return;
-  void checkQuickfix().then((changed) => (changed ? apply() : undefined));
+  if (alarm.name === QUICKFIX_ALARM) void checkQuickfix().then((changed) => (changed ? apply() : undefined));
+  if (alarm.name === SUBSCRIPTIONS_ALARM) void refreshDueSubscriptions().then((changed) => (changed ? apply() : undefined));
 });
 
 // ------------------------------------------------------------------------------------------
@@ -242,6 +250,53 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       return validateFilters(msg.text);
     case 'diag:get':
       return diagnostics();
+    case 'subs:get': {
+      const settings = await loadSettings();
+      const data = await loadSubscriptionData();
+      const status = (await loadApplyStatus())?.subscriptions ?? {};
+      return settings.subscriptions.map((sub) => {
+        const d = data[sub.url];
+        const next = nextRefresh(d);
+        return {
+          ...sub,
+          title: d?.report?.title ?? null,
+          fetchedAt: d?.fetchedAt ?? null,
+          nextRefresh: next ? new Date(next).toISOString() : null,
+          error: d?.error ?? null,
+          report: d?.report ?? null,
+          active: status[sub.url] ?? { rules: 0, truncated: 0 },
+        };
+      });
+    }
+    case 'subs:add': {
+      const check = checkListUrl(msg.url, FEATURES.allowTestHttpLists);
+      if (!check.ok) return { ok: false, reason: check.reason };
+      const settings = await loadSettings();
+      if (settings.subscriptions.some((s) => s.url === check.url)) return { ok: false, reason: 'duplicate' };
+      if (settings.subscriptions.length >= MAX_SUBSCRIPTIONS) return { ok: false, reason: 'too-many' };
+      // The options page requested the host permission for exactly this origin (user gesture).
+      if (!(await ext.permissions.contains({ origins: [check.origin] }))) return { ok: false, reason: 'permission' };
+      await saveSettings({ ...settings, subscriptions: [...settings.subscriptions, { url: check.url, enabled: true }] });
+      const result = await refreshSubscription(check.url);
+      await updateSettings(await loadSettings());
+      return { ok: result === 'updated', reason: result === 'error' ? 'fetch' : undefined };
+    }
+    case 'subs:remove': {
+      const settings = await loadSettings();
+      await updateSettings({ ...settings, subscriptions: settings.subscriptions.filter((s) => s.url !== msg.url) });
+      return { ok: true };
+    }
+    case 'subs:toggle': {
+      const settings = await loadSettings();
+      await updateSettings({ ...settings, subscriptions: settings.subscriptions.map((s) => (s.url === msg.url ? { ...s, enabled: msg.enabled } : s)) });
+      return { ok: true };
+    }
+    case 'subs:refresh': {
+      // Manual refresh still obeys the at-most-once-per-day rule (SPEC M16).
+      const result = await refreshSubscription(msg.url);
+      if (result === 'updated') await apply();
+      return { result };
+    }
     case 'quickfix:check': {
       const changed = await checkQuickfix(true);
       if (changed) await apply();

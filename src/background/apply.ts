@@ -3,7 +3,7 @@
 // Idempotent; called on install/startup/settings change/permission change.
 
 import { BUILD_TARGET, ext } from '../platform/browser';
-import type { DnrRule } from '../shared/filters/dnr';
+import { isUnsafeRule, type DnrRule } from '../shared/filters/dnr';
 import type { FilterEnv } from '../shared/filters/parser';
 import type { ApplyStatus } from '../shared/messages';
 import { inRange, PRIORITY_OFFSET_CUSTOM, PRIORITY_OFFSET_QUICKFIX, RULE_RANGES, type RuleRange } from '../shared/rule-ids';
@@ -11,6 +11,7 @@ import type { Settings } from '../shared/settings';
 import { buildRegistrations, buildSiteOffRules, compileFilterLines, type CompiledFilters } from '../shared/site-rules';
 import { conditionKeys, detectFeatures, runtimeLimits } from './features';
 import { getListIndex, loadQuickfixState, saveApplyStatus } from './state';
+import { loadSubscriptionData } from './subscriptions';
 
 export const filterEnv = (): FilterEnv => (BUILD_TARGET === 'firefox' ? 'firefox' : BUILD_TARGET === 'safari' ? 'safari' : 'chromium');
 
@@ -38,6 +39,53 @@ export async function compileQuickfix(): Promise<CompiledFilters> {
     maxRules: RULE_RANGES.quickfix.end - RULE_RANGES.quickfix.start + 1,
     priorityOffset: PRIORITY_OFFSET_QUICKFIX,
   });
+}
+
+/**
+ * Subscribed lists (M16) get the dynamic capacity left after site exceptions, own filters and
+ * quick fixes, in subscription order. Rules that do not fit are counted per list ("truncated")
+ * and reported in the UI; they never cause an error.
+ */
+export async function compileSubscriptions(
+  settings: Settings,
+  capacity: number,
+  unsafeCapacity: number,
+): Promise<{ rules: DnrRule[]; status: Record<string, { rules: number; truncated: number; skipped: number }> }> {
+  const data = await loadSubscriptionData();
+  const keys = await conditionKeys();
+  const rules: DnrRule[] = [];
+  const status: Record<string, { rules: number; truncated: number; skipped: number }> = {};
+  let nextId = RULE_RANGES.subscriptions.start;
+  let remaining = Math.max(0, Math.min(capacity, RULE_RANGES.subscriptions.end - RULE_RANGES.subscriptions.start + 1));
+  let unsafeLeft = Math.max(0, unsafeCapacity);
+  let regexLeft = 500;
+  for (const sub of settings.subscriptions) {
+    const d = data[sub.url];
+    if (!sub.enabled || !d?.lines.length) continue;
+    const c = compileFilterLines(d.lines, filterEnv(), {
+      conditionKeys: keys, maxRegexRules: regexLeft, startId: nextId, maxRules: remaining, priorityOffset: 0,
+    });
+    let truncated = c.truncated;
+    const kept: DnrRule[] = [];
+    for (const r of c.rules) {
+      if (isUnsafeRule(r)) {
+        if (unsafeLeft === 0) {
+          truncated++;
+          continue;
+        }
+        unsafeLeft--;
+      }
+      kept.push(r);
+    }
+    regexLeft -= kept.filter((r) => r.condition.regexFilter).length;
+    rules.push(...kept);
+    nextId += c.rules.length;
+    remaining -= kept.length;
+    // Rules that parsed but cannot be applied here (regex budget, unsupported condition keys).
+    const skipped = c.issues.filter((i) => i.line > 0).length;
+    status[sub.url] = { rules: kept.length, truncated, skipped };
+  }
+  return { rules, status };
 }
 
 /** Replaces all dynamic rules of the given ranges in one atomic call. */
@@ -126,16 +174,19 @@ async function applyOnce(settings: Settings): Promise<ApplyStatus> {
   const custom = await compileCustom(settings);
   const quickfix = settings.quickfixEnabled ? await compileQuickfix() : { rules: [] as DnrRule[] };
   const siteRules = buildSiteOffRules(settings);
-  const all = [...siteRules, ...custom.rules, ...quickfix.rules];
+  const own = [...siteRules, ...custom.rules, ...quickfix.rules];
+  const subs = await compileSubscriptions(settings, limits.maxDynamicRules - own.length, limits.maxUnsafeDynamicRules - own.filter(isUnsafeRule).length);
+  const all = [...own, ...subs.rules];
   let dynamicRules = all.length;
+  const ranges: RuleRange[] = ['modes', 'custom', 'quickfix', 'subscriptions'];
   try {
     if (all.length > limits.maxDynamicRules) throw new Error(`dynamic rule limit ${limits.maxDynamicRules} exceeded (${all.length})`);
-    await replaceDynamic(['modes', 'custom', 'quickfix'], all);
+    await replaceDynamic(ranges, all);
   } catch (e) {
     errors.push(`dynamic rules: ${(e as Error).message}`);
     // Keep the most important part working: site exceptions.
     try {
-      await replaceDynamic(['modes', 'custom', 'quickfix'], siteRules);
+      await replaceDynamic(ranges, siteRules);
       dynamicRules = siteRules.length;
     } catch (e2) {
       errors.push(`site rules: ${(e2 as Error).message}`);
@@ -143,7 +194,9 @@ async function applyOnce(settings: Settings): Promise<ApplyStatus> {
   }
 
   await syncContentScripts(settings, errors);
-  const status: ApplyStatus = { ok: errors.length === 0, errors, dynamicRules, dynamicLimit: limits.maxDynamicRules };
+  const status: ApplyStatus = {
+    ok: errors.length === 0, errors, dynamicRules, dynamicLimit: limits.maxDynamicRules, subscriptions: subs.status,
+  };
   await saveApplyStatus(status);
   return status;
 }

@@ -50,6 +50,8 @@ export function buildManifest({ target, version, lists }: ManifestInput): Record
         manifest.host_permissions = ['<all_urls>'];
         manifest.permissions = [...(manifest.permissions as string[]), 'declarativeNetRequestFeedback'];
         manifest.name = 'SyntaxShield (E2E test build)';
+        // Local test server is plain http on *.test hosts (list subscriptions in E2E).
+        manifest.content_security_policy = { extension_pages: CSP.replace("connect-src 'self' https:", "connect-src 'self' https: http://*.test") };
       }
       break;
     case 'firefox':

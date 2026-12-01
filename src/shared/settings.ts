@@ -3,6 +3,7 @@
 
 import { hostnameChain } from './filters/cosmetic';
 import { normalizeHostname } from './filters/parser';
+import { checkListUrl, MAX_SUBSCRIPTIONS, type Subscription } from './subscriptions';
 
 export type Mode = 'off' | 'basic' | 'optimal' | 'complete';
 export const MODES: readonly Mode[] = ['off', 'basic', 'optimal', 'complete'];
@@ -19,6 +20,8 @@ export interface Settings {
   customFilters: string;
   /** Quick-fix channel opt-in (M12, amendment A14). */
   quickfixEnabled: boolean;
+  /** Subscribed filter lists by URL (M16). Small: URLs only; list data lives in storage.local. */
+  subscriptions: Subscription[];
 }
 
 export const SETTINGS_KEY = 'settings';
@@ -31,6 +34,7 @@ export function defaultSettings(defaultLists: readonly string[]): Settings {
     enabledLists: [...defaultLists],
     customFilters: '',
     quickfixEnabled: false,
+    subscriptions: [],
   };
 }
 
@@ -42,7 +46,7 @@ const isMode = (m: unknown): m is Mode => typeof m === 'string' && (MODES as rea
  */
 export function sanitizeSettings(input: unknown, knownLists: readonly string[], defaults: Settings): Settings {
   const src = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
-  const out: Settings = { ...defaults, hostModes: {}, enabledLists: [...defaults.enabledLists] };
+  const out: Settings = { ...defaults, hostModes: {}, enabledLists: [...defaults.enabledLists], subscriptions: [] };
   if (isMode(src.defaultMode) && src.defaultMode !== 'off') out.defaultMode = src.defaultMode;
   if (src.hostModes && typeof src.hostModes === 'object') {
     for (const [host, mode] of Object.entries(src.hostModes as Record<string, unknown>)) {
@@ -55,6 +59,18 @@ export function sanitizeSettings(input: unknown, knownLists: readonly string[], 
   }
   if (typeof src.customFilters === 'string') out.customFilters = src.customFilters.slice(0, 1_000_000);
   if (typeof src.quickfixEnabled === 'boolean') out.quickfixEnabled = src.quickfixEnabled;
+  if (Array.isArray(src.subscriptions)) {
+    const seen = new Set<string>();
+    for (const sub of src.subscriptions as unknown[]) {
+      if (!sub || typeof sub !== 'object') continue;
+      const { url, enabled } = sub as Record<string, unknown>;
+      // http is only kept for *.test hosts; the fetcher re-checks with the build's real policy.
+      const check = typeof url === 'string' ? checkListUrl(url, true) : null;
+      if (!check?.ok || seen.has(check.url) || seen.size >= MAX_SUBSCRIPTIONS) continue;
+      seen.add(check.url);
+      out.subscriptions.push({ url: check.url, enabled: enabled !== false });
+    }
+  }
   return out;
 }
 

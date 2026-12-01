@@ -1,113 +1,477 @@
 {
-  "extName": { "message": "SyntaxShield" },
-  "extDescription": { "message": "Ad and tracker blocker: fast, data-minimal, no telemetry." },
-  "menuBlockElement": { "message": "Block element" },
-  "menuRemoveElement": { "message": "Remove element (until reload)" },
-  "menuPauseSite": { "message": "Pause on this website" },
-
-  "modeOff": { "message": "Off" },
-  "modeBasic": { "message": "Basic" },
-  "modeOptimal": { "message": "Optimal" },
-  "modeComplete": { "message": "Complete" },
-  "modeBasicHelp": { "message": "Blocks network requests. Needs no access to websites." },
-  "modeOptimalHelp": { "message": "Also hides elements and counters ad-blocker detection. Needs access to the website." },
-  "modeCompleteHelp": { "message": "Also applies generic hiding rules. More thorough, but more likely to break pages." },
-
-  "popupProtection": { "message": "Protection on this website" },
-  "popupMode": { "message": "Filter mode" },
-  "popupBlocked": { "message": "Blocked on this page" },
-  "popupHideElement": { "message": "Hide element" },
-  "popupSettings": { "message": "Settings" },
-  "popupUnsupported": { "message": "SyntaxShield cannot work on this page (browser-internal page)." },
-  "popupNeedsAccess": { "message": "This mode needs access to this website. Without access only basic protection applies." },
-  "popupGrantAccess": { "message": "Allow access" },
-  "popupReloadHint": { "message": "Saved. The page is reloading." },
-  "popupAntiAdblock": { "message": "This page seems to detect ad blockers. You can raise the mode, report the page or pause protection here. There is no guarantee." },
-  "popupOn": { "message": "On" },
-  "popupOff": { "message": "Off" },
-
-  "optTitle": { "message": "SyntaxShield – Settings" },
-  "optNavGeneral": { "message": "General" },
-  "optNavLists": { "message": "Filter lists" },
-  "optNavCustom": { "message": "My filters" },
-  "optNavSites": { "message": "Websites and exceptions" },
-  "optNavQuickfix": { "message": "Quick fixes" },
-  "optNavBackup": { "message": "Backup and restore" },
-  "optNavDiag": { "message": "Diagnostics" },
-  "optWelcome": { "message": "Welcome to SyntaxShield. Basic protection is active and needs no further permissions. To hide ad placeholders on all websites, choose “Optimal” as default mode – the browser will then ask for access to all websites." },
-  "optEnableOptimal": { "message": "Enable “Optimal” on all websites" },
-  "optDefaultMode": { "message": "Default filter mode" },
-  "optDefaultModeHelp": { "message": "Applies to all websites without their own setting." },
-  "optAccessMissing": { "message": "Website access for the selected default mode is missing. Until granted, only basic protection applies." },
-  "optListsHelp": { "message": "Enabled lists take effect immediately. The number shows the list's network rules." },
-  "optRules": { "message": "$COUNT$ rules", "placeholders": { "count": { "content": "$1" } } },
-  "optFreeCapacity": { "message": "Free rule capacity in the browser: $COUNT$", "placeholders": { "count": { "content": "$1" } } },
-  "optCustomHelp": { "message": "One filter per line, Adblock Plus/uBlock list syntax. Examples: ||ads.example^  or  example.com##.banner" },
-  "optCustomLabel": { "message": "My filters" },
-  "optValidate": { "message": "Check syntax" },
-  "optSave": { "message": "Save" },
-  "optSaved": { "message": "Saved." },
-  "optNoIssues": { "message": "No problems found." },
-  "optIssues": { "message": "$COUNT$ lines will not be applied:", "placeholders": { "count": { "content": "$1" } } },
-  "optLine": { "message": "Line $N$", "placeholders": { "n": { "content": "$1" } } },
-  "optSitesHelp": { "message": "Websites with their own mode. “Off” means exception: nothing is blocked there." },
-  "optAddException": { "message": "Add exception" },
-  "optExceptionHost": { "message": "Domain, e.g. example.com" },
-  "optRemove": { "message": "Remove" },
-  "optNoSites": { "message": "No website with its own mode yet." },
-  "optInvalidHost": { "message": "Invalid domain." },
-  "optSite": { "message": "Website" },
-  "optMode": { "message": "Mode" },
-  "optQuickfixHelp": { "message": "Optional: SyntaxShield downloads signed rule fixes from filters.syntaxshield.de at most once a day. No code is downloaded, only rules. The server sees your IP address (see privacy policy)." },
-  "optQuickfixEnable": { "message": "Download quick fixes" },
-  "optQuickfixNotConfigured": { "message": "The quick-fix channel is not set up in this version yet." },
-  "optQuickfixUnsupported": { "message": "This browser cannot verify the signature (Ed25519), so the channel is unavailable." },
-  "optQuickfixCheckNow": { "message": "Check now" },
-  "optQuickfixStatus": { "message": "Version $V$, last checked: $D$", "placeholders": { "v": { "content": "$1" }, "d": { "content": "$2" } } },
-  "optBackupHelp": { "message": "Exports all settings (modes, exceptions, lists, my filters) as a JSON file." },
-  "optExport": { "message": "Export" },
-  "optImport": { "message": "Import" },
-  "optImportDone": { "message": "Settings imported." },
-  "optImportFailed": { "message": "Import failed: the file is not a valid export." },
-  "optDiagHelp": { "message": "Which features this browser supports. Missing features are hidden automatically." },
-  "optDiagFeature": { "message": "Feature" },
-  "optDiagState": { "message": "Status" },
-  "optYes": { "message": "available" },
-  "optNo": { "message": "not available" },
-  "optApplyErrors": { "message": "Some settings could not be applied:" },
-
-  "feat_badgeCount": { "message": "Counter on the icon" },
-  "feat_matchedRules": { "message": "Counter in the popup (getMatchedRules)" },
-  "feat_availableStaticRuleCount": { "message": "Free rule capacity query" },
-  "feat_registerContentScripts": { "message": "Cosmetic filtering (registered content scripts)" },
-  "feat_mainWorld": { "message": "Scriptlets in the page context (MAIN world)" },
-  "feat_sessionStorage": { "message": "Session storage" },
-  "feat_syncStorage": { "message": "Sync" },
-  "feat_managedStorage": { "message": "Enterprise policies" },
-  "feat_contextMenus": { "message": "Context menu" },
-  "feat_ed25519": { "message": "Ed25519 signature check (quick fixes)" },
-  "feat_ruleConditionKeysEnum": { "message": "Browser reports rule conditions (RuleConditionKeys)" },
-
-  "list_easylist": { "message": "EasyList (ads)" },
-  "list_easyprivacy": { "message": "EasyPrivacy (trackers)" },
-  "list_easylistgermany": { "message": "EasyList Germany (German-language ads)" },
-  "list_ubo_filters": { "message": "uBlock filters (base)" },
-  "list_ubo_privacy": { "message": "uBlock filters – privacy" },
-  "list_urlhaus": { "message": "URLhaus (malware domains)" },
-  "list_params": { "message": "Remove tracking parameters" },
-  "list_fanboy_annoyance": { "message": "Fanboy Annoyances" },
-  "list_easylist_cookie": { "message": "EasyList Cookie (hide cookie notices)" },
-
-  "pickerTitle": { "message": "Hide element" },
-  "pickerEraserTitle": { "message": "Remove element" },
-  "pickerHint": { "message": "Click an element. Keyboard: arrow keys select, Enter confirms, Esc cancels." },
-  "pickerEraserHint": { "message": "Click an element to remove it until reload. Esc ends." },
-  "pickerSelector": { "message": "CSS selector" },
-  "pickerMatches": { "message": "$N$ matches", "placeholders": { "n": { "content": "$1" } } },
-  "pickerPreview": { "message": "Preview" },
-  "pickerParent": { "message": "Select larger" },
-  "pickerSave": { "message": "Save rule" },
-  "pickerCancel": { "message": "Cancel" },
-  "pickerSaved": { "message": "Rule saved." },
-  "pickerInvalid": { "message": "This selector is invalid." }
+  "extName": {
+    "message": "SyntaxShield"
+  },
+  "extDescription": {
+    "message": "Ad and tracker blocker: fast, data-minimal, no telemetry."
+  },
+  "menuBlockElement": {
+    "message": "Block element"
+  },
+  "menuRemoveElement": {
+    "message": "Remove element (until reload)"
+  },
+  "menuPauseSite": {
+    "message": "Pause on this website"
+  },
+  "modeOff": {
+    "message": "Off"
+  },
+  "modeBasic": {
+    "message": "Basic"
+  },
+  "modeOptimal": {
+    "message": "Optimal"
+  },
+  "modeComplete": {
+    "message": "Complete"
+  },
+  "modeBasicHelp": {
+    "message": "Blocks network requests. Needs no access to websites."
+  },
+  "modeOptimalHelp": {
+    "message": "Also hides elements and counters ad-blocker detection. Needs access to the website."
+  },
+  "modeCompleteHelp": {
+    "message": "Also applies generic hiding rules. More thorough, but more likely to break pages."
+  },
+  "popupProtection": {
+    "message": "Protection on this website"
+  },
+  "popupMode": {
+    "message": "Filter mode"
+  },
+  "popupBlocked": {
+    "message": "Blocked on this page"
+  },
+  "popupHideElement": {
+    "message": "Hide element"
+  },
+  "popupSettings": {
+    "message": "Settings"
+  },
+  "popupUnsupported": {
+    "message": "SyntaxShield cannot work on this page (browser-internal page)."
+  },
+  "popupNeedsAccess": {
+    "message": "This mode needs access to this website. Without access only basic protection applies."
+  },
+  "popupGrantAccess": {
+    "message": "Allow access"
+  },
+  "popupReloadHint": {
+    "message": "Saved. The page is reloading."
+  },
+  "popupAntiAdblock": {
+    "message": "This page seems to detect ad blockers. You can raise the mode, report the page or pause protection here. There is no guarantee."
+  },
+  "popupOn": {
+    "message": "On"
+  },
+  "popupOff": {
+    "message": "Off"
+  },
+  "optTitle": {
+    "message": "SyntaxShield – Settings"
+  },
+  "optNavGeneral": {
+    "message": "General"
+  },
+  "optNavLists": {
+    "message": "Filter lists"
+  },
+  "optNavCustom": {
+    "message": "My filters"
+  },
+  "optNavSites": {
+    "message": "Websites and exceptions"
+  },
+  "optNavQuickfix": {
+    "message": "Quick fixes"
+  },
+  "optNavBackup": {
+    "message": "Backup and restore"
+  },
+  "optNavDiag": {
+    "message": "Diagnostics"
+  },
+  "optWelcome": {
+    "message": "Welcome to SyntaxShield. Basic protection is active and needs no further permissions. To hide ad placeholders on all websites, choose “Optimal” as default mode – the browser will then ask for access to all websites."
+  },
+  "optEnableOptimal": {
+    "message": "Enable “Optimal” on all websites"
+  },
+  "optDefaultMode": {
+    "message": "Default filter mode"
+  },
+  "optDefaultModeHelp": {
+    "message": "Applies to all websites without their own setting."
+  },
+  "optAccessMissing": {
+    "message": "Website access for the selected default mode is missing. Until granted, only basic protection applies."
+  },
+  "optListsHelp": {
+    "message": "Enabled lists take effect immediately. The number shows the list's network rules."
+  },
+  "optRules": {
+    "message": "$COUNT$ rules",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optFreeCapacity": {
+    "message": "Free rule capacity in the browser: $COUNT$",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optCustomHelp": {
+    "message": "One filter per line, Adblock Plus/uBlock list syntax. Examples: ||ads.example^  or  example.com##.banner"
+  },
+  "optCustomLabel": {
+    "message": "My filters"
+  },
+  "optValidate": {
+    "message": "Check syntax"
+  },
+  "optSave": {
+    "message": "Save"
+  },
+  "optSaved": {
+    "message": "Saved."
+  },
+  "optNoIssues": {
+    "message": "No problems found."
+  },
+  "optIssues": {
+    "message": "$COUNT$ lines will not be applied:",
+    "placeholders": {
+      "count": {
+        "content": "$1"
+      }
+    }
+  },
+  "optLine": {
+    "message": "Line $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSitesHelp": {
+    "message": "Websites with their own mode. “Off” means exception: nothing is blocked there."
+  },
+  "optAddException": {
+    "message": "Add exception"
+  },
+  "optExceptionHost": {
+    "message": "Domain, e.g. example.com"
+  },
+  "optRemove": {
+    "message": "Remove"
+  },
+  "optNoSites": {
+    "message": "No website with its own mode yet."
+  },
+  "optInvalidHost": {
+    "message": "Invalid domain."
+  },
+  "optSite": {
+    "message": "Website"
+  },
+  "optMode": {
+    "message": "Mode"
+  },
+  "optQuickfixHelp": {
+    "message": "Optional: SyntaxShield downloads signed rule fixes from filters.syntaxshield.de at most once a day. No code is downloaded, only rules. The server sees your IP address (see privacy policy)."
+  },
+  "optQuickfixEnable": {
+    "message": "Download quick fixes"
+  },
+  "optQuickfixNotConfigured": {
+    "message": "The quick-fix channel is not set up in this version yet."
+  },
+  "optQuickfixUnsupported": {
+    "message": "This browser cannot verify the signature (Ed25519), so the channel is unavailable."
+  },
+  "optQuickfixCheckNow": {
+    "message": "Check now"
+  },
+  "optQuickfixStatus": {
+    "message": "Version $V$, last checked: $D$",
+    "placeholders": {
+      "v": {
+        "content": "$1"
+      },
+      "d": {
+        "content": "$2"
+      }
+    }
+  },
+  "optBackupHelp": {
+    "message": "Exports all settings (modes, exceptions, lists, my filters) as a JSON file."
+  },
+  "optExport": {
+    "message": "Export"
+  },
+  "optImport": {
+    "message": "Import"
+  },
+  "optImportDone": {
+    "message": "Settings imported."
+  },
+  "optImportFailed": {
+    "message": "Import failed: the file is not a valid export."
+  },
+  "optDiagHelp": {
+    "message": "Which features this browser supports. Missing features are hidden automatically."
+  },
+  "optDiagFeature": {
+    "message": "Feature"
+  },
+  "optDiagState": {
+    "message": "Status"
+  },
+  "optYes": {
+    "message": "available"
+  },
+  "optNo": {
+    "message": "not available"
+  },
+  "optApplyErrors": {
+    "message": "Some settings could not be applied:"
+  },
+  "feat_badgeCount": {
+    "message": "Counter on the icon"
+  },
+  "feat_matchedRules": {
+    "message": "Counter in the popup (getMatchedRules)"
+  },
+  "feat_availableStaticRuleCount": {
+    "message": "Free rule capacity query"
+  },
+  "feat_registerContentScripts": {
+    "message": "Cosmetic filtering (registered content scripts)"
+  },
+  "feat_mainWorld": {
+    "message": "Scriptlets in the page context (MAIN world)"
+  },
+  "feat_sessionStorage": {
+    "message": "Session storage"
+  },
+  "feat_syncStorage": {
+    "message": "Sync"
+  },
+  "feat_managedStorage": {
+    "message": "Enterprise policies"
+  },
+  "feat_contextMenus": {
+    "message": "Context menu"
+  },
+  "feat_ed25519": {
+    "message": "Ed25519 signature check (quick fixes)"
+  },
+  "feat_ruleConditionKeysEnum": {
+    "message": "Browser reports rule conditions (RuleConditionKeys)"
+  },
+  "list_easylist": {
+    "message": "EasyList (ads)"
+  },
+  "list_easyprivacy": {
+    "message": "EasyPrivacy (trackers)"
+  },
+  "list_easylistgermany": {
+    "message": "EasyList Germany (German-language ads)"
+  },
+  "list_ubo_filters": {
+    "message": "uBlock filters (base)"
+  },
+  "list_ubo_privacy": {
+    "message": "uBlock filters – privacy"
+  },
+  "list_urlhaus": {
+    "message": "URLhaus (malware domains)"
+  },
+  "list_params": {
+    "message": "Remove tracking parameters"
+  },
+  "list_fanboy_annoyance": {
+    "message": "Fanboy Annoyances"
+  },
+  "list_easylist_cookie": {
+    "message": "EasyList Cookie (hide cookie notices)"
+  },
+  "pickerTitle": {
+    "message": "Hide element"
+  },
+  "pickerEraserTitle": {
+    "message": "Remove element"
+  },
+  "pickerHint": {
+    "message": "Click an element. Keyboard: arrow keys select, Enter confirms, Esc cancels."
+  },
+  "pickerEraserHint": {
+    "message": "Click an element to remove it until reload. Esc ends."
+  },
+  "pickerSelector": {
+    "message": "CSS selector"
+  },
+  "pickerMatches": {
+    "message": "$N$ matches",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "pickerPreview": {
+    "message": "Preview"
+  },
+  "pickerParent": {
+    "message": "Select larger"
+  },
+  "pickerSave": {
+    "message": "Save rule"
+  },
+  "pickerCancel": {
+    "message": "Cancel"
+  },
+  "pickerSaved": {
+    "message": "Rule saved."
+  },
+  "pickerInvalid": {
+    "message": "This selector is invalid."
+  },
+  "optSubsTitle": {
+    "message": "Subscribed filter lists"
+  },
+  "optSubsHelp": {
+    "message": "Subscribe to more filter lists by https address. They are downloaded at most once a day and checked on your device. No code is downloaded; scriptlets are only accepted if they match the bundled catalog."
+  },
+  "optSubsUrl": {
+    "message": "List address (https://…)"
+  },
+  "optSubsAdd": {
+    "message": "Subscribe"
+  },
+  "optSubsAdded": {
+    "message": "List subscribed and loaded."
+  },
+  "optSubsLoading": {
+    "message": "Loading and checking the list …"
+  },
+  "optSubsInvalid": {
+    "message": "Invalid address."
+  },
+  "optSubsHttpsOnly": {
+    "message": "Only https addresses are allowed."
+  },
+  "optSubsDuplicate": {
+    "message": "This list is already subscribed."
+  },
+  "optSubsTooMany": {
+    "message": "At most 20 lists can be subscribed."
+  },
+  "optSubsPermissionDenied": {
+    "message": "Without access to the list's domain it cannot be downloaded."
+  },
+  "optSubsFetchError": {
+    "message": "The list could not be downloaded."
+  },
+  "optSubsEnabled": {
+    "message": "List enabled"
+  },
+  "optSubsRefresh": {
+    "message": "Refresh"
+  },
+  "optSubsNotDue": {
+    "message": "Lists are downloaded at most once a day. Next download possible from $D$.",
+    "placeholders": {
+      "d": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSubsActive": {
+    "message": "$N$ network rules active",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSubsLastFetch": {
+    "message": "last downloaded: $D$",
+    "placeholders": {
+      "d": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSubsCapacity": {
+    "message": "Free dynamic rules: $FREE$ of $MAX$",
+    "placeholders": {
+      "free": {
+        "content": "$1"
+      },
+      "max": {
+        "content": "$2"
+      }
+    }
+  },
+  "optSubsCapacityExceeded": {
+    "message": "Rule capacity reached: $N$ rules of this list are not active. Disable other lists or own filters to make room.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSubsReport": {
+    "message": "List report"
+  },
+  "optSubsReportCounts": {
+    "message": "Filters total: $T$, accepted: $A$ (network $N$, cosmetic $C$, scriptlets $S$), dropped: $D$",
+    "placeholders": {
+      "t": {
+        "content": "$1"
+      },
+      "a": {
+        "content": "$2"
+      },
+      "n": {
+        "content": "$3"
+      },
+      "c": {
+        "content": "$4"
+      },
+      "s": {
+        "content": "$5"
+      },
+      "d": {
+        "content": "$6"
+      }
+    }
+  },
+  "optSubsRejectedScriptlets": {
+    "message": "Rejected scriptlets (not in catalog or invalid parameters): $N$",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSubsSkipped": {
+    "message": "$N$ rules of this list cannot be applied by the browser (e.g. regex limit or unsupported condition).",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  }
 }

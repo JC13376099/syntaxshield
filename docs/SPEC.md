@@ -28,6 +28,14 @@
 | A24 | 2026-12-01 | Test environment | The playwright-bundled Chromium cannot start on the dev machine (Windows side-by-side error), and branded Chrome ignores `--load-extension`. Local E2E therefore runs on **Microsoft Edge** (`E2E_CHANNEL=msedge`); CI runs on Playwright Chromium. The E2E-only build `chromium-test` grants host access and adds a test list (`tests/fixtures/e2e-filters.txt`); it is never published. |
 | A26 | 2026-12-01 | Product-owner decision D1 | Minimum Firefox version is **140** (not 128 as in part B). `data_collection_permissions` and Ed25519 are then available everywhere, so no special cases. Applies to the manifest (`strict_min_version: 140.0`; Firefox for Android `gecko_android.strict_min_version: 142.0`), the build target and all docs. |
 | A27 | 2026-12-01 | M15 implementation | Watcher details (docs/watcher.md): items with relevance `niedrig` appear only in the weekly summary (issues from `mittel` up). The first run per source is a baseline. The Chromium-extensions mailing list has no working feed (404) and is disabled; chromestatus is read via its API (its Atom feed is retired). Chrome Beta/Dev early-warning tests use Chrome for Testing; Firefox Beta/Nightly get lint plus a load smoke test instead of the full E2E suite. The optional AI classification uses `claude-opus-5-5` (configurable). Automatic draft PRs (item 7, optional) are not implemented. |
+| A28 | 2026-12-01 | M16 implementation | List subscriptions:
+- at most 20 lists, at most 5 MB each, https only, host permission for exactly the list origin (requested on subscribe)
+- each list is fetched at most once per 24 h; a manual refresh and a failed attempt count too
+- accepted lines are stored in storage.local and applied as dynamic rules (ID range 400,000+) with the capacity left after site exceptions, own filters and quick fixes, in subscription order
+- the unsafe-rule and regex budgets are respected; rules that do not fit are reported per list and never cause an error
+- scriptlets from lists: catalog only (parser), injected via executeScript (best-effort timing, A25); build flag `FEATURES.subscriptionScriptlets` for decision D2
+- the host permission is not revoked automatically on unsubscribe (it may overlap with site access)
+- the E2E build alone allows http on *.test (flag + CSP) |
 | A25 | 2026-12-01 | Scriptlets (M5) | Static list scriptlets are packaged MAIN-world files per list, registered at document_start (reliable timing). Scriptlets from own filters or quick fixes are injected via `executeScript(world: MAIN, injectImmediately)`, which is best-effort timing. |
 
 ## B. Original requirements (verbatim)
