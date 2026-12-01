@@ -95,6 +95,7 @@ async function buildTarget(target: BuildTarget): Promise<void> {
   copy('src/options/options.html', path.join(out, 'options/options.html'));
   copy('src/options/options.css', path.join(out, 'options/options.css'));
   copy('src/shared/ui.css', path.join(out, 'shared/ui.css'));
+  if (rulesTarget === 'chromium') copy('src/managed_schema.json', path.join(out, 'managed_schema.json'));
   copyDir('src/_locales', path.join(out, '_locales'));
   for (const size of [16, 32, 48, 128]) {
     fs.mkdirSync(path.join(out, 'icons'), { recursive: true });

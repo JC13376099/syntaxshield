@@ -27,9 +27,10 @@ Telemetrie, keine Nutzungsstatistiken und keine besuchten Adressen an uns oder a
    Datenschutzbestimmungen.
 4. **„Seite ist kaputt“-Meldung (optional).** Es öffnet sich nur ein vorausgefüllter GitHub-Link.
    Gesendet wird erst, wenn du dort selbst absendest. Dann gilt die Datenschutzerklärung von GitHub.
-5. **Synchronisation (ab Version 2).** Kleine Einstellungen können über die Synchronisation deines
-   Browsers übertragen werden, sofern du sie im Browser aktiviert hast (Anbieter: Google, Microsoft,
-   Mozilla bzw. Apple).
+5. **Synchronisation (ab Version 2, abschaltbar).** Kleine Einstellungen (Modi, Ausnahmen, aktive Listen,
+   Listen-Adressen, Domain-Regeln) können über die Synchronisation deines Browsers übertragen werden,
+   sofern du sie im Browser aktiviert hast (Anbieter: Google, Microsoft, Mozilla bzw. Apple). Eigene
+   Filter werden nicht synchronisiert. Abschaltbar unter Einstellungen → Allgemein → Synchronisation.
 6. **Deine Rechte:** Auskunft, Berichtigung, Löschung, Einschränkung, Widerspruch (Art. 15–21 DSGVO)
    sowie Beschwerde bei einer Aufsichtsbehörde.
 

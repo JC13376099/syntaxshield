@@ -21,11 +21,15 @@ function render(): void {
   $('picker').hidden = !info.supported;
   if (!info.supported) return;
   $('host').textContent = info.host;
+  // Enterprise policy lock (M19): everything that changes settings is read-only.
+  $('managed').hidden = !info.locked;
+  for (const id of ['toggle', 'picker', 'grant']) ($(id) as HTMLButtonElement).disabled = info.locked;
+  for (const sel of document.querySelectorAll<HTMLSelectElement>('#overview-list select')) sel.disabled = info.locked;
   const on = info.mode !== 'off';
   const toggle = $('toggle');
   toggle.setAttribute('aria-checked', String(on));
   toggle.title = on ? t('popupOn') : t('popupOff');
-  ($('modes') as HTMLFieldSetElement).disabled = !on;
+  ($('modes') as HTMLFieldSetElement).disabled = !on || info.locked;
   const shownMode = on ? info.mode : info.defaultMode;
   for (const r of document.querySelectorAll<HTMLInputElement>('input[name="mode"]')) r.checked = r.value === shownMode;
   $('mode-help').textContent = t(MODE_HELP[shownMode] ?? 'modeBasicHelp');
@@ -138,6 +142,7 @@ async function renderOverview(): Promise<void> {
         opt.selected = value === current;
         select.append(opt);
       }
+      select.disabled = info?.locked === true;
       select.addEventListener('change', () => {
         void send({ type: 'domainrule:choose', domain: d.host, site: o.site, choice: select.value as DomainChoice }).then(() => {
           $('status').textContent = t('popupReloadHint');

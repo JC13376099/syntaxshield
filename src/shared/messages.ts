@@ -22,6 +22,7 @@ export type Request =
   | { type: 'site:overview'; tabId: number; url: string }
   | { type: 'domainrule:choose'; domain: string; site: string; choice: DomainChoice }
   | { type: 'domainrule:remove'; domain: string; site: string | null }
+  | { type: 'sync:get' }
   | { type: 'subs:get' }
   | { type: 'subs:add'; url: string }
   | { type: 'subs:remove'; url: string }
@@ -37,6 +38,8 @@ export interface SiteInfo {
   blockedCount: number | null;
   /** Anti-adblock pattern detected (M21 hint). */
   antiAdblock: boolean;
+  /** Settings locked by enterprise policy (M19). */
+  locked: boolean;
 }
 
 export interface ValidationIssue {

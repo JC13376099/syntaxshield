@@ -25,6 +25,8 @@ export interface Settings {
   subscriptions: Subscription[];
   /** Per-site / global domain block-allow rules (M18). */
   domainRules: DomainRule[];
+  /** Sync small settings via storage.sync (M20). Local-only setting. */
+  syncEnabled: boolean;
 }
 
 export const SETTINGS_KEY = 'settings';
@@ -39,6 +41,7 @@ export function defaultSettings(defaultLists: readonly string[]): Settings {
     quickfixEnabled: false,
     subscriptions: [],
     domainRules: [],
+    syncEnabled: true,
   };
 }
 
@@ -76,6 +79,7 @@ export function sanitizeSettings(input: unknown, knownLists: readonly string[], 
     }
   }
   out.domainRules = sanitizeDomainRules(src.domainRules);
+  if (typeof src.syncEnabled === 'boolean') out.syncEnabled = src.syncEnabled;
   return out;
 }
 

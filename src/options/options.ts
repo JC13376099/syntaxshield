@@ -9,9 +9,10 @@ import { localize, send, t } from '../shared/i18n';
 import type { ApplyStatus, Diagnostics, ValidationIssue } from '../shared/messages';
 import { QUICKFIX_ORIGIN } from '../shared/quickfix';
 import { MODES, modeAtLeast, type Mode, type Settings } from '../shared/settings';
+import { hasPolicy, type Policy } from '../shared/policy';
 
 interface ListEntry { id: string; rules: number; defaultEnabled: boolean; category: string }
-interface SettingsResponse { settings: Settings; lists: ListEntry[]; applyStatus: ApplyStatus | null }
+interface SettingsResponse { settings: Settings; effective: Settings; policy: Policy; lists: ListEntry[]; applyStatus: ApplyStatus | null }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
 const el = <K extends keyof HTMLElementTagNameMap>(tag: K, props: Record<string, unknown> = {}, ...children: (Node | string)[]): HTMLElementTagNameMap[K] => {
@@ -41,7 +42,10 @@ async function update(patch: Partial<Settings>): Promise<void> {
 
 async function renderGeneral(): Promise<void> {
   const s = state.settings;
-  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="defaultMode"]')) r.checked = r.value === s.defaultMode;
+  for (const r of document.querySelectorAll<HTMLInputElement>('input[name="defaultMode"]')) {
+    r.checked = r.value === state.effective.defaultMode;
+    r.disabled = state.policy.defaultMode !== undefined;
+  }
   const hasAll = await ext.permissions.contains(ALL_URLS).catch(() => false);
   $('welcome').hidden = modeAtLeast(s.defaultMode, 'optimal') && hasAll;
   $('access-missing').hidden = !(modeAtLeast(s.defaultMode, 'optimal') && !hasAll);
@@ -50,7 +54,8 @@ async function renderGeneral(): Promise<void> {
 async function renderLists(): Promise<void> {
   const items = state.lists.map((l) => {
     const id = `list-${l.id}`;
-    const box = el('input', { type: 'checkbox', id, checked: state.settings.enabledLists.includes(l.id) });
+    const managed = (state.policy.enforcedLists ?? []).includes(l.id) || (state.policy.blockedLists ?? []).includes(l.id);
+    const box = el('input', { type: 'checkbox', id, checked: state.effective.enabledLists.includes(l.id), disabled: managed });
     box.addEventListener('change', () => {
       const enabled = new Set(state.settings.enabledLists);
       if (box.checked) enabled.add(l.id);
@@ -108,7 +113,7 @@ function renderDomainRules(): void {
 }
 
 function renderSites(): void {
-  const entries = Object.entries(state.settings.hostModes).sort(([a], [b]) => a.localeCompare(b));
+  const entries = Object.entries(state.effective.hostModes).sort(([a], [b]) => a.localeCompare(b));
   const rows = entries.map(([host, mode]) => {
     const remove = el('button', { textContent: t('optRemove'), ariaLabel: `${t('optRemove')}: ${host}` });
     remove.addEventListener('click', () => {
@@ -205,6 +210,42 @@ async function renderSubscriptions(): Promise<void> {
   $('sub-capacity').textContent = status ? t('optSubsCapacity', [String(Math.max(0, status.dynamicLimit - status.dynamicRules)), String(status.dynamicLimit)]) : '';
 }
 
+interface SyncInfo { available: boolean; enabled: boolean; disabledByPolicy: boolean; state: { lastSync: string | null; error: string | null } }
+
+async function renderSync(): Promise<void> {
+  const s = await send<SyncInfo>({ type: 'sync:get' });
+  const box = $('sync-enabled') as HTMLInputElement;
+  box.checked = s.enabled && !s.disabledByPolicy;
+  box.disabled = !s.available || s.disabledByPolicy;
+  $('sync-status').textContent = !s.available
+    ? t('optSyncUnavailable')
+    : s.state.error
+      ? t('optSyncStatusLocal', s.state.error)
+      : s.state.lastSync
+        ? t('optSyncStatusOk', new Date(s.state.lastSync).toLocaleString(ext.i18n.getUILanguage()))
+        : '';
+}
+
+/** Enterprise policy (M19): banner, and read-only controls where the policy decides. */
+function applyPolicyUi(): void {
+  const p = state.policy;
+  const banner = $('managed-banner');
+  banner.hidden = !hasPolicy(p);
+  banner.textContent = p.lockSettings ? t('optManagedLocked') : t('optManagedPartly');
+  for (const h of p.exceptions ?? []) {
+    const row = [...document.querySelectorAll<HTMLTableRowElement>('#site-table tbody tr')].find((tr) => tr.cells[0]?.textContent === h);
+    row?.querySelectorAll<HTMLSelectElement | HTMLButtonElement>('select, button').forEach((c) => (c.disabled = true));
+  }
+  if (p.disableQuickfix) $('qf-controls').querySelectorAll<HTMLInputElement | HTMLButtonElement>('input, button').forEach((c) => (c.disabled = true));
+  if (p.disableSubscriptions) document.querySelectorAll<HTMLInputElement | HTMLButtonElement>('#add-sub input, #add-sub button, #sub-items input, #sub-items button').forEach((c) => (c.disabled = true));
+  if (p.lockSettings) {
+    for (const c of document.querySelectorAll<HTMLInputElement | HTMLButtonElement | HTMLSelectElement | HTMLTextAreaElement>('main input, main button, main select, main textarea')) {
+      if (c.id !== 'export') c.disabled = true;
+    }
+    document.querySelector('.button-like')?.setAttribute('aria-disabled', 'true');
+  }
+}
+
 async function load(): Promise<void> {
   state = await send<SettingsResponse>({ type: 'settings:get' });
   await renderGeneral();
@@ -212,8 +253,10 @@ async function load(): Promise<void> {
   await renderSubscriptions();
   renderSites();
   renderDomainRules();
+  await renderSync();
   await renderDiagnostics();
   showApplyStatus(state.applyStatus);
+  applyPolicyUi();
 }
 
 // ---------------------------------------------------------------------------------------------
@@ -254,7 +297,7 @@ $('add-exception').addEventListener('submit', (e) => {
   } catch {
     /* fall through to validation */
   }
-  const host = normalizeHostname(value.replace(/^www\./, ''));
+  const host = normalizeHostname(value)?.replace(/^www\./, '');
   if (!host || !host.includes('.')) {
     $('exception-error').textContent = t('optInvalidHost');
     input.setAttribute('aria-invalid', 'true');
@@ -270,6 +313,10 @@ $('qf-enabled').addEventListener('change', () => {
   const box = $('qf-enabled') as HTMLInputElement;
   const gate = box.checked ? ext.permissions.request({ origins: [QUICKFIX_ORIGIN] }).catch(() => false) : Promise.resolve(true);
   void gate.then((granted) => update({ quickfixEnabled: box.checked && granted }));
+});
+
+$('sync-enabled').addEventListener('change', () => {
+  void update({ syncEnabled: ($('sync-enabled') as HTMLInputElement).checked });
 });
 
 $('add-sub').addEventListener('submit', (e) => {

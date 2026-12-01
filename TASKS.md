@@ -3,7 +3,7 @@
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
 **Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
 **Last session:** 2026-12-01.
-**Next step:** M19 (enterprise policies), M20 (sync), M21 (video/anti-adblock), S2, S3, benchmark. Open R1 items remain (real Firefox/Opera tests, screenshots).
+**Next step:** M21 (video/anti-adblock), S2, S3, benchmark. Open R1 items remain (real Firefox/Opera tests, screenshots).
 
 ## Open decisions (product owner)
 
@@ -58,8 +58,8 @@
 | M15 | Platform watcher (Actions, sources.yaml, fixtures, weekly summary, early-warning E2E), docs/watcher.md | ✅ | ✅ unit 14 + CLI fixture self-test + 2 live dry runs (21/21 sources reachable, no false alarms) – GitHub workflows not yet run (no remote); draft PRs (optional) not built |
 | M16 | List subscriptions (https, 1x/day, on-device parsing, catalog scriptlets only, capacity report, list report) | ✅ | ✅ unit 6 + E2E 4 (load+effect, report incl. foreign scriptlets, once-per-day, https-only, capacity) – Firefox/Opera manual; CWS question D2 still open |
 | M18 | Domain rules per site/everywhere, from the tracker overview, deletable in settings (topDomains fallback) | ✅ | ✅ unit 4 + E2E 2 |
-| M19 | Enterprise policies (managed_schema, admin.md started) | ☐ | ☐ |
-| M20 | Sync with local fallback | ☐ | ☐ |
+| M19 | Enterprise policies (managed_schema, effective settings, lock, admin.md) | ✅ | ✅ unit 3 + E2E 1 (test policy locks settings, lifting restores); real registry/policies.json check: manual, see admin.md |
+| M20 | Sync (chunked, echo/rollback protection, quota fallback, toggle) | ✅ | ✅ unit 5 + E2E 2 (push, remote copy from another device, quota fallback); real second profile with an account: manual |
 | M21 | Video/anti-adblock group (quick-fix order ready) + popup hint (UI ready, detection missing) | ◐ | ☐ |
 | S1 | Tracker overview in the popup (domains via activeTab, blocked status via getMatchedRules; Firefox without status) | ✅ | ✅ unit + E2E |
 | S2 | Cookie banner list (opt-in list exists) | ◐ | ☐ |

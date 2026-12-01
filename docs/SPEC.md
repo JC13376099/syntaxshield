@@ -45,6 +45,18 @@
 **Domain rules:** "only this website" uses `topDomains` where the browser reports it, otherwise `initiatorDomains`; priority 50.
 
 **M17:** "Element entfernen" runs the picker in eraser mode. Menu actions are E2E-tested through an E2E-build-only hook. |
+| A30 | 2026-12-01 | M19/M20 implementation | **M19:**
+- The policy is applied on top of the user's settings at runtime (it never overwrites them).
+- Additional key `disableSync`.
+- `lockSettings` rejects every changing message in the background and makes the UI read-only.
+- Opera has no documented policy mechanism.
+- The E2E build injects test policies via storage.local.
+
+**M20:**
+- Synced: mode, site modes/exceptions, active lists, list URLs, domain rules, quick-fix opt-in. Own filters are local only.
+- Chunked encoding within quota, revision plus device id against echo/rollback, serialized pushes.
+- On quota errors, local storage stays authoritative and the UI reports it.
+- Toggle "Einstellungen synchronisieren" (default on). |
 | A25 | 2026-12-01 | Scriptlets (M5) | Static list scriptlets are packaged MAIN-world files per list, registered at document_start (reliable timing). Scriptlets from own filters or quick fixes are injected via `executeScript(world: MAIN, injectImmediately)`, which is best-effort timing. |
 
 ## B. Original requirements (verbatim)

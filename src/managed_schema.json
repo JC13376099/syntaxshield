@@ -1,0 +1,49 @@
+{
+  "type": "object",
+  "properties": {
+    "enforcedLists": {
+      "title": "Enforced filter lists",
+      "description": "Filter list ids that are always enabled (e.g. easylist, easyprivacy, urlhaus).",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "blockedLists": {
+      "title": "Blocked filter lists",
+      "description": "Filter list ids that can never be enabled.",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "exceptions": {
+      "title": "Exceptions",
+      "description": "Domains on which SyntaxShield is turned off (allowAllRequests).",
+      "type": "array",
+      "items": { "type": "string" }
+    },
+    "defaultMode": {
+      "title": "Default filter mode",
+      "description": "basic, optimal or complete.",
+      "type": "string",
+      "enum": ["basic", "optimal", "complete"]
+    },
+    "lockSettings": {
+      "title": "Lock settings",
+      "description": "Users cannot change any setting (popup and settings page are read-only).",
+      "type": "boolean"
+    },
+    "disableQuickfix": {
+      "title": "Disable quick-fix channel",
+      "description": "The optional signed quick-fix download (M12) is turned off.",
+      "type": "boolean"
+    },
+    "disableSubscriptions": {
+      "title": "Disable list subscriptions",
+      "description": "Users cannot subscribe to filter lists by URL (M16); existing ones are not applied.",
+      "type": "boolean"
+    },
+    "disableSync": {
+      "title": "Disable settings sync",
+      "description": "Settings are not synchronized via the browser account (M20).",
+      "type": "boolean"
+    }
+  }
+}

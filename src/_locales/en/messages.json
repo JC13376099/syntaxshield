@@ -549,5 +549,42 @@
   },
   "optActionAllow": {
     "message": "allow"
+  },
+  "popupManaged": {
+    "message": "These settings are managed by your organization and cannot be changed here."
+  },
+  "optManagedLocked": {
+    "message": "Settings are managed by your organization and locked. Export and diagnostics remain available."
+  },
+  "optManagedPartly": {
+    "message": "Some settings are set by your organization; those fields cannot be changed."
+  },
+  "optSyncTitle": {
+    "message": "Sync"
+  },
+  "optSyncHelp": {
+    "message": "Small settings (modes, exceptions, enabled lists, list addresses, domain rules) are synced through your browser's sync if it is turned on. Your own filters stay on this device (use export/import)."
+  },
+  "optSyncEnable": {
+    "message": "Sync settings"
+  },
+  "optSyncStatusOk": {
+    "message": "Last synced: $D$",
+    "placeholders": {
+      "d": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSyncStatusLocal": {
+    "message": "Sync not possible ($E$). Settings remain stored locally.",
+    "placeholders": {
+      "e": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSyncUnavailable": {
+    "message": "This browser offers no sync for extensions."
   }
 }

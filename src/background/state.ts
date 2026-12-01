@@ -2,6 +2,8 @@
 // Storage access for the (stateless) background. Every handler reads what it needs here.
 
 import { ext } from '../platform/browser';
+import { FEATURES } from '../shared/features';
+import { applyPolicy, sanitizePolicy, type Policy } from '../shared/policy';
 import type { ApplyStatus } from '../shared/messages';
 import { defaultSettings, sanitizeSettings, SETTINGS_KEY, type Settings } from '../shared/settings';
 
@@ -38,9 +40,34 @@ export async function getDefaults(): Promise<Settings> {
   return defaultSettings(index.lists.filter((l) => l.defaultEnabled).map((l) => l.id));
 }
 
-export async function loadSettings(): Promise<Settings> {
+/** The user's own settings (what the UI edits and what is synced). */
+export async function loadUserSettings(): Promise<Settings> {
   const [index, defaults, stored] = await Promise.all([getListIndex(), getDefaults(), ext.storage.local.get(SETTINGS_KEY)]);
   return sanitizeSettings(stored[SETTINGS_KEY], index.lists.map((l) => l.id), defaults);
+}
+
+/**
+ * Enterprise policy from storage.managed (M19). Missing API (Safari) or no policy -> {}.
+ * In the E2E build a test policy can be injected via storage.local "test:managedPolicy".
+ */
+export async function loadPolicy(): Promise<Policy> {
+  let raw: unknown = {};
+  try {
+    if (ext.storage.managed) raw = await ext.storage.managed.get(null);
+  } catch {
+    raw = {}; // Firefox throws when no policy is configured
+  }
+  if (FEATURES.e2eHooks) {
+    const t = await ext.storage.local.get('test:managedPolicy');
+    if (t['test:managedPolicy']) raw = { ...(raw as object), ...(t['test:managedPolicy'] as object) };
+  }
+  return sanitizePolicy(raw);
+}
+
+/** Effective settings: user settings with the enterprise policy applied (used for filtering). */
+export async function loadSettings(): Promise<Settings> {
+  const [user, policy] = await Promise.all([loadUserSettings(), loadPolicy()]);
+  return applyPolicy(user, policy);
 }
 
 export async function saveSettings(settings: Settings): Promise<void> {

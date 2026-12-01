@@ -10,6 +10,7 @@ import { hostPatterns, resolveMode, sanitizeSettings, siteKey, withHostMode, typ
 import { applyAll } from './apply';
 import { injectCosmetic, injectSelector } from './cosmetic';
 import { trackerOverview } from './overview';
+import { loadSyncState, pullSync, pushSync } from './sync';
 import { normalizeHostname } from '../shared/filters/parser';
 import { setDomainRule } from '../shared/domain-rules';
 import { availableStaticRules, conditionKeys, detectFeatures, runtimeLimits } from './features';
@@ -20,13 +21,14 @@ import {
   loadSubscriptionData, pruneSubscriptionData, refreshDueSubscriptions, refreshSubscription, scheduleSubscriptions, SUBSCRIPTIONS_ALARM,
 } from './subscriptions';
 import {
-  getDefaults, getListIndex, getTabFlag, loadApplyStatus, loadQuickfixState, loadSettings, saveSettings,
+  getDefaults, getListIndex, getTabFlag, loadApplyStatus, loadQuickfixState, loadPolicy, loadSettings, loadUserSettings, saveSettings,
 } from './state';
 
 const apply = () => applyAll(loadSettings);
 
 async function updateSettings(next: Settings) {
   await saveSettings(next);
+  await pushSync();
   await pruneSubscriptionData(next.subscriptions.map((s) => s.url));
   const status = await apply();
   await scheduleQuickfix();
@@ -43,7 +45,8 @@ ext.runtime.onInstalled.addListener((details) => {
     if (hasFunction(dnr, 'setExtensionActionOptions')) {
       await dnr.setExtensionActionOptions({ displayActionCountAsBadgeText: true }).catch(() => undefined);
     }
-    await saveSettings(await loadSettings());
+    await saveSettings(await loadUserSettings());
+    await pullSync();
     await apply();
     await scheduleQuickfix();
     createMenus();
@@ -52,12 +55,27 @@ ext.runtime.onInstalled.addListener((details) => {
 });
 
 ext.runtime.onStartup.addListener(() => {
-  void apply();
+  void pullSync().then(() => apply());
   void scheduleQuickfix();
   void scheduleSubscriptions();
 });
 
 ext.permissions.onAdded.addListener(() => void apply());
+
+// Policy changes (M19) take effect immediately.
+ext.storage.onChanged.addListener((changes, area) => {
+  if (area === 'managed' || (area === 'local' && 'test:managedPolicy' in changes)) void apply();
+  // Settings changed on another device (M20). Own writes are ignored via the device id.
+  if (area === 'sync') {
+    void pullSync().then(async (changed) => {
+      if (!changed) return;
+      await pruneSubscriptionData((await loadUserSettings()).subscriptions.map((x) => x.url));
+      await apply();
+      await scheduleQuickfix();
+      await scheduleSubscriptions();
+    });
+  }
+});
 ext.permissions.onRemoved.addListener(() => void apply());
 
 ext.alarms.onAlarm.addListener((alarm) => {
@@ -83,12 +101,14 @@ function createMenus(): void {
 async function handleMenuClick(menuItemId: string | number, tab: { id?: number; url?: string } | undefined): Promise<void> {
   if (!tab?.id || !tab.url) return;
   const tabId = tab.id;
+  // Pausing and saving rules change settings: not allowed under a locking policy (M19).
+  if ((menuItemId === 'ss-pause' || menuItemId === 'ss-block') && (await loadPolicy()).lockSettings) return;
   if (menuItemId === 'ss-block') await startPicker(tabId, false);
   else if (menuItemId === 'ss-erase') await startPicker(tabId, true);
   else if (menuItemId === 'ss-pause') {
     const host = siteKey(new URL(tab.url).hostname);
     if (!host) return;
-    await updateSettings(withHostMode(await loadSettings(), host, 'off'));
+    await updateSettings(withHostMode(await loadUserSettings(), host, 'off'));
     await ext.tabs.reload(tabId);
   }
 }
@@ -160,6 +180,7 @@ async function siteInfo(tabId: number, url: string): Promise<SiteInfo> {
     hasHostAccess,
     blockedCount: host ? await blockedCount(tabId) : null,
     antiAdblock: await getTabFlag(tabId, 'antiAdblock'),
+    locked: (await loadPolicy()).lockSettings === true,
   };
 }
 
@@ -203,14 +224,21 @@ function validateFilters(text: string): ValidationIssue[] {
 // ------------------------------------------------------------------------------------------
 // Messages
 
+/** Messages that change settings; rejected while an enterprise policy locks settings (M19). */
+const WRITE_MESSAGES = new Set<Request['type']>([
+  'settings:update', 'settings:import', 'site:setMode', 'picker:save', 'subs:add', 'subs:remove', 'subs:toggle',
+  'domainrule:choose', 'domainrule:remove',
+]);
+
 async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  if (WRITE_MESSAGES.has(msg.type) && (await loadPolicy()).lockSettings) return { ok: false, error: 'locked' };
   switch (msg.type) {
     case 'settings:get': {
       const index = await getListIndex();
-      return { settings: await loadSettings(), lists: index.lists, applyStatus: await loadApplyStatus() };
+      return { settings: await loadUserSettings(), effective: await loadSettings(), policy: await loadPolicy(), lists: index.lists, applyStatus: await loadApplyStatus() };
     }
     case 'settings:update': {
-      const current = await loadSettings();
+      const current = await loadUserSettings();
       const index = await getListIndex();
       const next = sanitizeSettings({ ...current, ...msg.patch }, index.lists.map((l) => l.id), await getDefaults());
       return updateSettings(next);
@@ -223,7 +251,7 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
     case 'site:get':
       return siteInfo(msg.tabId, msg.url);
     case 'site:setMode': {
-      const settings = withHostMode(await loadSettings(), msg.host, msg.mode);
+      const settings = withHostMode(await loadUserSettings(), msg.host, msg.mode);
       const status = await updateSettings(settings);
       if (msg.tabId !== undefined) await ext.tabs.reload(msg.tabId).catch(() => undefined);
       return status;
@@ -243,7 +271,7 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       const filter = `${host}##${selector}`;
       const parsed = parseFilter(filter);
       if (!host || !parsed || parsed.kind !== 'cosmetic') return { ok: false, reason: parsed && parsed.kind === 'unsupported' ? parsed.reason : 'invalid' };
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       const lines = settings.customFilters.split(/\r?\n/).filter((l) => l.trim() !== '');
       if (!lines.includes(filter)) lines.push(filter);
       await updateSettings({ ...settings, customFilters: lines.join('\n') + '\n' });
@@ -260,7 +288,7 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       const domain = normalizeHostname(msg.domain);
       const site = siteKey(msg.site);
       if (!domain || !site) return { ok: false };
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       // One effective choice per domain for this site: clear the site rule and (for "all"
       // choices and "default") the global rule, then set the chosen one.
       let rules = setDomainRule(settings.domainRules, domain, site, null);
@@ -272,7 +300,7 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       return updateSettings({ ...settings, domainRules: rules });
     }
     case 'domainrule:remove': {
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       return updateSettings({ ...settings, domainRules: setDomainRule(settings.domainRules, msg.domain, msg.site, null) });
     }
     case 'test:menu': {
@@ -281,8 +309,12 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       await handleMenuClick(msg.menuItemId, await ext.tabs.get(msg.tabId));
       return { ok: true };
     }
+    case 'sync:get': {
+      const settings = await loadUserSettings();
+      return { available: !!ext.storage.sync, enabled: settings.syncEnabled, disabledByPolicy: (await loadPolicy()).disableSync === true, state: await loadSyncState() };
+    }
     case 'subs:get': {
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       const data = await loadSubscriptionData();
       const status = (await loadApplyStatus())?.subscriptions ?? {};
       return settings.subscriptions.map((sub) => {
@@ -300,25 +332,26 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       });
     }
     case 'subs:add': {
+      if ((await loadPolicy()).disableSubscriptions) return { ok: false, reason: 'disabled' };
       const check = checkListUrl(msg.url, FEATURES.allowTestHttpLists);
       if (!check.ok) return { ok: false, reason: check.reason };
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       if (settings.subscriptions.some((s) => s.url === check.url)) return { ok: false, reason: 'duplicate' };
       if (settings.subscriptions.length >= MAX_SUBSCRIPTIONS) return { ok: false, reason: 'too-many' };
       // The options page requested the host permission for exactly this origin (user gesture).
       if (!(await ext.permissions.contains({ origins: [check.origin] }))) return { ok: false, reason: 'permission' };
       await saveSettings({ ...settings, subscriptions: [...settings.subscriptions, { url: check.url, enabled: true }] });
       const result = await refreshSubscription(check.url);
-      await updateSettings(await loadSettings());
+      await updateSettings(await loadUserSettings());
       return { ok: result === 'updated', reason: result === 'error' ? 'fetch' : undefined };
     }
     case 'subs:remove': {
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       await updateSettings({ ...settings, subscriptions: settings.subscriptions.filter((s) => s.url !== msg.url) });
       return { ok: true };
     }
     case 'subs:toggle': {
-      const settings = await loadSettings();
+      const settings = await loadUserSettings();
       await updateSettings({ ...settings, subscriptions: settings.subscriptions.map((s) => (s.url === msg.url ? { ...s, enabled: msg.enabled } : s)) });
       return { ok: true };
     }

@@ -44,6 +44,8 @@ export function buildManifest({ target, version, lists }: ManifestInput): Record
     case 'chromium-test':
       manifest.background = { service_worker: 'background.js' };
       manifest.minimum_chrome_version = '121';
+      // Enterprise policies (M19): schema for storage.managed (Chrome/Edge/Opera).
+      manifest.storage = { managed_schema: 'managed_schema.json' };
       // No declarativeNetRequestFeedback: counter and tracker overview use getMatchedRules with
       // activeTab (popup), so the permission would be redundant (A29).
       if (target === 'chromium-test') {

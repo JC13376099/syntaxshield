@@ -29,6 +29,7 @@
     </nav>
     <main id="content">
       <div id="apply-errors" class="notice" role="alert" hidden></div>
+      <p id="managed-banner" class="notice" hidden></p>
 
       <section id="general" aria-labelledby="h-general">
         <h2 id="h-general" data-i18n="optNavGeneral"></h2>
@@ -44,6 +45,13 @@
           <label class="radio"><input type="radio" name="defaultMode" value="complete"> <span><strong data-i18n="modeComplete"></strong> – <span data-i18n="modeCompleteHelp"></span></span></label>
         </fieldset>
         <p id="access-missing" class="notice" hidden data-i18n="optAccessMissing"></p>
+
+        <h3 id="h-sync" data-i18n="optSyncTitle"></h3>
+        <p class="muted" data-i18n="optSyncHelp"></p>
+        <div id="sync-controls">
+          <label class="check"><input type="checkbox" id="sync-enabled"> <span data-i18n="optSyncEnable"></span></label>
+          <p id="sync-status" class="muted" role="status" aria-live="polite"></p>
+        </div>
       </section>
 
       <section id="lists" aria-labelledby="h-lists">

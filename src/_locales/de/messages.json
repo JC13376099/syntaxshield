@@ -549,5 +549,42 @@
   },
   "optActionAllow": {
     "message": "erlauben"
+  },
+  "popupManaged": {
+    "message": "Diese Einstellungen werden von deiner Organisation verwaltet und können hier nicht geändert werden."
+  },
+  "optManagedLocked": {
+    "message": "Die Einstellungen werden von deiner Organisation verwaltet und sind gesperrt. Export und Diagnose bleiben verfügbar."
+  },
+  "optManagedPartly": {
+    "message": "Einige Einstellungen werden von deiner Organisation vorgegeben; diese Felder sind nicht änderbar."
+  },
+  "optSyncTitle": {
+    "message": "Synchronisation"
+  },
+  "optSyncHelp": {
+    "message": "Kleine Einstellungen (Modi, Ausnahmen, aktive Listen, Listen-Adressen, Domain-Regeln) werden über die Synchronisation deines Browsers übertragen, wenn sie dort eingeschaltet ist. Eigene Filter bleiben nur auf diesem Gerät (Export/Import nutzen)."
+  },
+  "optSyncEnable": {
+    "message": "Einstellungen synchronisieren"
+  },
+  "optSyncStatusOk": {
+    "message": "Zuletzt synchronisiert: $D$",
+    "placeholders": {
+      "d": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSyncStatusLocal": {
+    "message": "Synchronisation nicht möglich ($E$). Die Einstellungen bleiben lokal gespeichert.",
+    "placeholders": {
+      "e": {
+        "content": "$1"
+      }
+    }
+  },
+  "optSyncUnavailable": {
+    "message": "Dieser Browser bietet keine Synchronisation für Erweiterungen."
   }
 }

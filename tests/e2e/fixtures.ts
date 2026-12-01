@@ -3,7 +3,7 @@
 // that serves the test pages for any http:// host. Requests blocked by DNR never reach the
 // proxy, so `requests` is the ground truth for "was it blocked?".
 
-import { test as base, chromium, type BrowserContext, type Page } from '@playwright/test';
+import { test as base, chromium, expect, type BrowserContext, type Page } from '@playwright/test';
 import fs from 'node:fs';
 import http from 'node:http';
 import type { AddressInfo } from 'node:net';
@@ -115,10 +115,11 @@ export function makeTest(extDir: string) {
       const page = await context.newPage();
       await page.goto(`chrome-extension://${extId}/options/options.html`);
       // Wait until the background has applied the initial settings (onInstalled).
-      await page.waitForFunction(async () => {
-        const r = await chrome.storage.local.get('applyStatus');
-        return !!r.applyStatus;
-      });
+      // Regression: waitForFunction(async fn) resolved immediately (a Promise is truthy), which
+      // made early tests race the install-time apply/sync.
+      await expect
+        .poll(() => page.evaluate(async () => !!(await chrome.storage.local.get('applyStatus')).applyStatus), { timeout: 20_000 })
+        .toBe(true);
       await use(page);
     },
   });
