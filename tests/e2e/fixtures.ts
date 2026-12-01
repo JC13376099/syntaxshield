@@ -78,6 +78,8 @@ export async function launchWithExtension(extDir: string, proxyPort: number): Pr
   const browser = process.env.E2E_EXECUTABLE ? { executablePath: process.env.E2E_EXECUTABLE } : { channel };
   return chromium.launchPersistentContext(userDataDir, {
     ...browser,
+    // UI language German: --lang works on Windows; Chromium on Linux reads LANGUAGE instead.
+    env: { ...process.env, LANGUAGE: 'de', LANG: 'de_DE.UTF-8' } as Record<string, string>,
     headless: true,
     proxy: { server: `http://127.0.0.1:${proxyPort}`, bypass: '<-loopback>' },
     args: [
