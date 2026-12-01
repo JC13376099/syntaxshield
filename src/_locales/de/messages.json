@@ -188,7 +188,7 @@
     "message": "Modus"
   },
   "optQuickfixHelp": {
-    "message": "Optional: SyntaxShield lädt höchstens einmal täglich signierte Regel-Korrekturen von filters.syntaxshield.de. Es wird kein Code geladen, nur Regeln. Dabei sieht der Server deine IP-Adresse (siehe Datenschutzerklärung)."
+    "message": "Optional: SyntaxShield lädt höchstens einmal täglich signierte Regel-Korrekturen von jc13376099.github.io. Es wird kein Code geladen, nur Regeln. Dabei sieht der Server deine IP-Adresse (siehe Datenschutzerklärung)."
   },
   "optQuickfixEnable": {
     "message": "Schnellkorrekturen laden"

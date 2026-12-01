@@ -2,7 +2,7 @@
 
 ## File
 
-`GET https://filters.syntaxshield.de/v1/quickfixes.json` (opt-in, at most once per 24 h, only with
+`GET https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` (opt-in, at most once per 24 h, only with
 granted host permission, `credentials: omit`, `no-referrer`).
 
 ```json
@@ -47,8 +47,9 @@ Payload:
    `tests/pages/` + E2E test.
 2. Pull request review by the maintainer → merge to `main`.
 3. Workflow `quickfix.yml`: tests → **manual approval** (environment `quickfix-release`) → sign with the
-   CI secret `QUICKFIX_PRIVATE_KEY` → publish to GitHub Pages (custom domain `filters.syntaxshield.de`,
-   see open decision D4). The workflow re-signs weekly (also needs approval) so the 7-day expiry never lapses.
+   CI secret `QUICKFIX_PRIVATE_KEY` → publish to the project's GitHub Pages site
+   `https://jc13376099.github.io/syntaxshield/` (decision D4; a custom domain can be added later, which
+   needs an extension update because the URL and host permission are built in). The workflow re-signs weekly (also needs approval) so the 7-day expiry never lapses.
    The signing job is skipped until the repository variable `QUICKFIX_READY=true` is set (after the key setup below).
 
 ## Keys

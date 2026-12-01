@@ -13,6 +13,8 @@ Thank you for considering a contribution.
 3. **License:** all own source files carry `SPDX-License-Identifier: GPL-3.0-or-later`.
    Third-party code goes **only** into `/vendor` or `/src/third_party` and must be listed in
    `THIRD_PARTY_NOTICES.md` (path, origin, version, license). Never mix own and third-party code in one file.
+   Own code is also distributed under the app store additional permission in `COPYING.APPSTORE`;
+   the CLA lets the maintainer grant it for contributions.
 4. **No remote code:** nothing executable may be fetched at runtime. Only rule data (JSON / filter text).
 5. **No telemetry, no tracking, no ads.**
 6. **Language:** code, comments, commit messages and technical docs in English. UI strings in
@@ -31,6 +33,7 @@ Danke, dass du beitragen möchtest.
    Zum Unterschreiben im Pull Request kommentieren:
    `I have read the CLA Document and I hereby sign the CLA`.
 3. **Lizenz:** eigene Quelldateien tragen `SPDX-License-Identifier: GPL-3.0-or-later`. Fremdcode nur in
-   `/vendor` oder `/src/third_party`, inventarisiert in `THIRD_PARTY_NOTICES.md`.
+   `/vendor` oder `/src/third_party`, inventarisiert in `THIRD_PARTY_NOTICES.md`. Eigener Code steht
+   zusätzlich unter der App-Store-Zusatzerlaubnis in `COPYING.APPSTORE`; das CLA erlaubt sie für Beiträge.
 4. **Kein nachgeladener Code, keine Telemetrie, keine Werbung.**
 5. **Tests:** `npm test` und `npm run test:e2e` müssen grün sein; jeder Bugfix bekommt einen Regressionstest.

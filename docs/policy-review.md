@@ -106,7 +106,7 @@ Unreachable or replaced:
 | alarms | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | optional `<all_urls>` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Request per site where possible; justify it in the store form. Chrome on-click default (#2, section 7): no effect because the store build has no required host permissions – keep it that way. |
 | ~~optional declarativeNetRequestFeedback~~ | – | – | – | – | – | **No longer requested** (A29, redundant; Opera O3 / CWS minimum-permission rule). |
-| optional host `filters.syntaxshield.de` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | |
+| optional host `jc13376099.github.io/syntaxshield` (D4, GitHub Pages) | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | |
 | optional host of a subscribed list | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Requires optional host permission `https://*/*` declared (subset requested at runtime). |
 
 ## 5. Required adaptations (mirrored in SPEC part A and TASKS.md)
@@ -127,17 +127,17 @@ Unreachable or replaced:
 | ID | Topic | Options | Recommendation | Blocks |
 |---|---|---|---|---|
 | D1 | Firefox minimum version: SPEC says 128. `data_collection_permissions` needs 140, and Ed25519 needs 129. | (a) Keep 128: older versions ignore the key, and M12 stays hidden below 129. (b) Raise to 140 (current ESR). | **(b) 140** – **decided 2026-12-01: 140** (SPEC A26). | – |
-| D2 | Scriptlets from **subscribed** lists (M16) on CWS | (a) As specified: only catalog scriptlets with plain-string parameters, plus a pre-release inquiry with CWS One Stop Support. (b) Disable list-subscription scriptlets in the Chrome build. (c) Disable them everywhere. | **(a)**; if CWS answers negatively → (b). | R2 (M16) only |
-| D3 | GPL-3.0 vs App Store (FSF/VLC precedent). Own code can carry a GPLv3 §7 additional permission; GPL-only third-party lists (uBO filters) cannot. | (a) Add an App Store exception to our license + ship only lists that are not GPL-only (EasyList via CC-BY-SA option, URLhaus) in the Safari build. (b) Postpone Safari. | **(a)** – decide before R3 (and before accepting outside contributions; the CLA already covers relicensing). | R3 only |
-| D4 | Domain `filters.syntaxshield.de` for M12: does it exist, and who operates it (needed for the privacy policy)? | – | Confirm ownership, or use GitHub Pages under the project account instead. | M12 go-live only |
-| D6 | The ❌ cells are platform gaps, not policy bans: Safari has no `storage.managed` (M19); Firefox has no `getMatchedRules` (S1 blocked status; the overview itself works, A29). | (a) Accept: the features are hidden on those browsers and documented. (b) Find workarounds (e.g. Safari configuration through the native app). | **(a)** | nothing in R1 |
+| D2 | Scriptlets from **subscribed** lists (M16) on CWS | (a) As specified: only catalog scriptlets with plain-string parameters, plus a pre-release inquiry with CWS One Stop Support. (b) Disable list-subscription scriptlets in the Chrome build. (c) Disable them everywhere. | **(a)**; if CWS answers negatively → (b). | **Decided 2026-12-01: (a)** – inquiry text `docs/store/cws-inquiry.md`, sent by the maintainer. |
+| D3 | GPL-3.0 vs App Store (FSF/VLC precedent). Own code can carry a GPLv3 §7 additional permission; GPL-only third-party lists (uBO filters) cannot. | (a) Add an App Store exception to our license + ship only lists that are not GPL-only (EasyList via CC-BY-SA option, URLhaus) in the Safari build. (b) Postpone Safari. | **Decided 2026-12-01: (a)** – `COPYING.APPSTORE` (draft, legal review D7); compiler excludes GPL-only third-party lists from the Safari build. |
+| D4 | Domain `filters.syntaxshield.de` for M12: does it exist, and who operates it (needed for the privacy policy)? | – | **Decided 2026-12-01: GitHub Pages** `https://jc13376099.github.io/syntaxshield/`. |
+| D6 | The ❌ cells are platform gaps, not policy bans: Safari has no `storage.managed` (M19); Firefox has no `getMatchedRules` (S1 blocked status; the overview itself works, A29). | (a) Accept: the features are hidden on those browsers and documented. (b) Find workarounds (e.g. Safari configuration through the native app). | **Decided 2026-12-01: (a)** |
 | D5 | Trademark register search for "SyntaxShield" (DPMA/EUIPO) | – | Do it before the first store submission. | Store submission |
 
 Everything else is ✅ or 🟡 with an adaptation that has been incorporated. Building Release 1 (M1–M14) can proceed. D1 only changes a manifest value.
 
 ## 7. Review #2 – diff (2026-12-01)
 
-Result: **no policy or limit change; no cell in sections 2–4 changed.** Open decisions D2–D7 are unchanged.
+Result: **no policy or limit change; no cell in sections 2–4 changed.** Decisions D2, D3, D4 and D6 were made after this review (section 6, SPEC A33); D5 and D7 remain open.
 
 | Source | Change | Impact |
 |---|---|---|

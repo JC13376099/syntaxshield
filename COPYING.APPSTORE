@@ -1,0 +1,32 @@
+SyntaxShield – Additional permission for app store distribution (GPLv3 section 7)
+DRAFT v0.1 (decision D3, 2026-12-01) – to be reviewed by a lawyer together with the CLA (D7)
+before the first App Store submission. Not legal advice.
+
+SyntaxShield is licensed under the GNU General Public License, version 3 or (at your option)
+any later version (see LICENSE). As an additional permission under section 7 of the GNU GPL
+version 3, the copyright holders of SyntaxShield grant you the following:
+
+1. You may convey the Program, in object code form, through an app distribution platform
+   operated by a third party (for example the Apple App Store) under that platform's standard
+   terms of use, even where those terms (usage rules, the number of devices, digital rights
+   management or similar technical restrictions applied by the platform) impose restrictions
+   that would otherwise be prohibited by sections 6 and 10 of the GNU GPL.
+
+2. This permission applies only if the Corresponding Source of the conveyed version is
+   available to every recipient, free of charge, under the GNU GPL (with this additional
+   permission), for example through the public project repository, and the object code is
+   accompanied by a notice that states where the Corresponding Source can be obtained.
+
+3. This permission covers only the parts of the Program for which the SyntaxShield copyright
+   holders can grant it: the project's own source code and the project's own filter lists in
+   `filters/` (files whose SPDX header or list metadata does not name another licensor).
+   It does not cover third-party works. Third-party works that are available only under the
+   GNU GPL (for example the uBlock Origin filter lists) are therefore not included in builds
+   distributed under this permission; tools/compiler/license.ts enforces this for the
+   App Store (Safari) build.
+
+4. If you modify the Program, you may extend this permission to your version, or delete it.
+   Removing it from your version does not affect the permission for the original Program.
+
+Contributions are accepted only under the Contributor License Agreement (docs/CLA.md), which
+allows the maintainer to grant this permission for contributed code.

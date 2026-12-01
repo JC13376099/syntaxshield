@@ -1,21 +1,21 @@
 # TASKS
 
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
-**Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1 and pre-submission repeat #2, both 2026-12-01; #2: no verdict changed).
+**Binding spec:** docs/SPEC.md (amendments A1–A33). **Phase 0:** docs/policy-review.md (review #1 and pre-submission repeat #2, both 2026-12-01; #2: no verdict changed).
 **Last session:** 2026-12-01.
-**Next step:** Release 2 is built in full. Open: decisions D2–D7, manual checklist (real websites, keyboard pass, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
+**Next step:** Release 2 is built in full. Open: D5 (trademark search) and D7 (legal review of CLA + COPYING.APPSTORE) – both maintainer tasks; CWS inquiry (D2) to send; manual checklist (real websites, keyboard pass, Chrome on-click check). Phase 0 repeat #2 and screenshots are done; recheck chromestatus 5107498989256704 right before submission. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
 | D1 | Firefox minimum version: 128 or 140 | 140 | **decided 2026-12-01: 140** (A26) |
-| D2 | Scriptlets from subscribed lists on CWS | as specified, plus a written inquiry to CWS | open (R2) |
-| D3 | GPL vs. App Store | App Store exception; only non-GPL-only lists | open (R3) |
-| D4 | Domain/hosting for filters.syntaxshield.de | GitHub Pages with custom domain | open |
+| D2 | Scriptlets from subscribed lists on CWS | as specified, plus a written inquiry to CWS | **decided 2026-12-01:** as specified + inquiry; if CWS says no → off in the Chrome build only (A33). Inquiry text: `docs/store/cws-inquiry.md` – **maintainer sends it** before the R2 submission; answer pending |
+| D3 | GPL vs. App Store | App Store exception; only non-GPL-only lists | **decided 2026-12-01:** additional permission `COPYING.APPSTORE` (draft, legal review with D7); Safari build leaves out GPL-only third-party lists (uBO filters, uBO privacy) – enforced in the compiler (A33) |
+| D4 | Hosting for the quick-fix channel | GitHub Pages | **decided 2026-12-01:** GitHub Pages `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` (A33). Go-live: enable Pages (source: GitHub Actions) together with the key setup |
 | D5 | Trademark search for "SyntaxShield" (DPMA/EUIPO) | before submission | open |
-| D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | open |
-| D7 | Review the CLA draft docs/CLA.md (legal review) | – | open |
+| D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | **decided 2026-12-01:** accepted – features hidden and documented (A33) |
+| D7 | Review the CLA draft docs/CLA.md and `COPYING.APPSTORE` (legal review) | lawyer review before accepting outside contributions / before R3 | open – maintainer |
 | D8 | Benchmark thresholds after the first measurement | **decided 2026-12-01:** in CI report only (artifact + job summary, never blocks); 5 % / 30 MB / 100 ms stay the target locally and before releases. Measured: local −0.8…+0.7 %, CI +7…+13 % (iframe pages) | done |
 | D9 | Issue tracker URL for "page is broken" | https://github.com/JC13376099/syntaxshield/issues | **done 2026-12-01** |
 

@@ -2,8 +2,9 @@
 // Quick-fix channel (M12): envelope format and signature verification (Ed25519, WebCrypto).
 // Format documented in docs/quickfix-format.md. Pure logic, unit-tested.
 
-export const QUICKFIX_URL = 'https://filters.syntaxshield.de/v1/quickfixes.json';
-export const QUICKFIX_ORIGIN = 'https://filters.syntaxshield.de/*';
+// Hosted on the project's GitHub Pages site (decision D4); published by .github/workflows/quickfix.yml.
+export const QUICKFIX_URL = 'https://jc13376099.github.io/syntaxshield/v1/quickfixes.json';
+export const QUICKFIX_ORIGIN = 'https://jc13376099.github.io/syntaxshield/*';
 export const QUICKFIX_MAX_LINES = 20_000;
 export const QUICKFIX_MAX_LINE_LENGTH = 4096;
 /** Allowed clock skew for the "issued" timestamp. */

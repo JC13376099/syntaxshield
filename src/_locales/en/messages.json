@@ -188,7 +188,7 @@
     "message": "Mode"
   },
   "optQuickfixHelp": {
-    "message": "Optional: SyntaxShield downloads signed rule fixes from filters.syntaxshield.de at most once a day. No code is downloaded, only rules. The server sees your IP address (see privacy policy)."
+    "message": "Optional: SyntaxShield downloads signed rule fixes from jc13376099.github.io at most once a day. No code is downloaded, only rules. The server sees your IP address (see privacy policy)."
   },
   "optQuickfixEnable": {
     "message": "Download quick fixes"

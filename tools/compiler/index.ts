@@ -5,6 +5,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { compileAll, type ListSource } from './compile';
+import { APP_STORE_TARGETS, appStoreCompatible } from './license';
 import { OUTPUT_MODULES } from './outputs';
 import type { TargetLimits, TargetName } from './outputs/types';
 
@@ -30,10 +31,10 @@ const targets: TargetName[] = argTarget === 'all' ? ['chromium', 'firefox', 'saf
 const listsMeta = (JSON.parse(fs.readFileSync(path.join(root, 'tools/compiler/lists.json'), 'utf8')) as { lists: ListMeta[] }).lists;
 const allLimits = JSON.parse(fs.readFileSync(path.join(root, 'tools/compiler/limits.json'), 'utf8')) as Record<string, TargetLimits>;
 
-const sources: ListSource[] = listsMeta.map((m) => {
+const allSources: (ListSource & { meta: ListMeta })[] = listsMeta.map((m) => {
   const file = m.local ? path.join(root, 'filters', m.file) : path.join(root, 'filters/sources', m.file);
   if (!fs.existsSync(file)) throw new Error(`Missing filter list ${file}. Run "npm run lists:fetch".`);
-  return { id: m.id, text: fs.readFileSync(file, 'utf8'), defaultEnabled: m.defaultEnabled, priority: m.priority };
+  return { id: m.id, text: fs.readFileSync(file, 'utf8'), defaultEnabled: m.defaultEnabled, priority: m.priority, meta: m };
 });
 
 let failed = false;
@@ -41,6 +42,9 @@ for (const target of targets) {
   const module = OUTPUT_MODULES[target];
   const limits = allLimits[target];
   if (!module || !limits) throw new Error(`Unknown target ${target}`);
+  // D3: App Store builds leave out third-party lists that are available only under the GPL.
+  const excluded = APP_STORE_TARGETS.has(target) ? allSources.filter((s) => !appStoreCompatible(s.meta)).map((s) => s.id) : [];
+  const sources: ListSource[] = allSources.filter((s) => !excluded.includes(s.id)).map(({ meta: _meta, ...s }) => s);
   const { lists, report } = compileAll(sources, module, limits);
   const outDir = path.join(root, 'rulesets', target);
   fs.rmSync(outDir, { recursive: true, force: true });
@@ -69,6 +73,7 @@ for (const target of targets) {
   fs.writeFileSync(path.join(outDir, 'report.json'), JSON.stringify(report, null, 2) + '\n');
 
   console.log(`\n=== Compile report: ${target} ===`);
+  if (excluded.length) console.log(`excluded (GPL-only third-party lists, App Store build, D3): ${excluded.join(', ')}`);
   console.table(
     report.lists.map((r) => ({
       list: r.id,
