@@ -21,6 +21,12 @@
 | A17 | 2026-12-01 | Phase 0 (limits) | The default-enabled static rules must fit 30,000 on Firefox. Chromium fills the guaranteed 30,000 first and uses the global pool for the rest; the compiler orders lists by priority. |
 | A18 | 2026-12-01 | Phase 0 (DSGVO/TDDDG, CWS) | The privacy policy (DE/EN) covers list hosts, the quick-fix server, Art. 6(1)(f) and retention. A Limited Use statement goes on the project website. |
 | A19 | 2026-12-01 | Phase 0 (CWS spam/misleading) | Store texts: no absolute claims, at most 5 brand mentions, a "not affiliated" disclaimer. |
+| A20 | 2026-12-01 | Budget (M2) | The malware list is the URLhaus **domain** variant (`urlhaus-filter-domains-online.txt`, about 2,000 hosts, merged into 2 rules). The full URL variant (about 112,000 path rules) exceeds Firefox's 30,000-rule ceiling. |
+| A21 | 2026-12-01 | E2E finding (M6) | `$removeparam` groups use plain `urlFilter` rules (`?p=` / `&p=`), not one regex. Chrome skips regexes larger than 2 KB compiled. |
+| A22 | 2026-12-01 | Design (M3/M4/M9) | Own cosmetic rules (picker/custom filters) apply whenever host access exists and the site is not "off", including in mode Basis. List cosmetics follow the modes. "Exception" (M11) and mode "Aus" are the same thing: an allowAllRequests rule for the host. |
+| A23 | 2026-12-01 | Chrome policy (no future-proofing of permissions) | M17 (context menu, eraser, pause) ships in Release 1, because `contextMenus` is a required permission from day one. |
+| A24 | 2026-12-01 | Test environment | The playwright-bundled Chromium cannot start on the dev machine (Windows side-by-side error), and branded Chrome ignores `--load-extension`. Local E2E therefore runs on **Microsoft Edge** (`E2E_CHANNEL=msedge`); CI runs on Playwright Chromium. The E2E-only build `chromium-test` grants host access and adds a test list (`tests/fixtures/e2e-filters.txt`); it is never published. |
+| A25 | 2026-12-01 | Scriptlets (M5) | Static list scriptlets are packaged MAIN-world files per list, registered at document_start (reliable timing). Scriptlets from own filters or quick fixes are injected via `executeScript(world: MAIN, injectImmediately)`, which is best-effort timing. |
 
 ## B. Original requirements (verbatim)
 

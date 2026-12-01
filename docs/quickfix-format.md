@@ -1,0 +1,63 @@
+# Quick-fix channel (M12) – format and operation
+
+## File
+
+`GET https://filters.syntaxshield.de/v1/quickfixes.json` (opt-in, at most once per 24 h, only with
+granted host permission, `credentials: omit`, `no-referrer`).
+
+```json
+{
+  "format": 1,
+  "keyId": "k20261201",
+  "payload": "<base64 of the UTF-8 payload JSON – exactly the signed bytes>",
+  "signature": "<base64 Ed25519 signature over the payload bytes>"
+}
+```
+
+Payload:
+
+```json
+{
+  "version": 42,
+  "issued": "2026-12-01T06:00:00.000Z",
+  "expires": "2026-12-08T06:00:00.000Z",
+  "groups": {
+    "general": ["||ads.example^", "example.com##.banner"],
+    "video-antiadblock": ["example.com##+js(set, canRunAds, true)"]
+  }
+}
+```
+
+- Groups contain **filter lines** (data). The extension parses them on the device with the same
+  parser as the build-time compiler. Only catalog scriptlets with plain string arguments are accepted.
+  The parser rejects everything else. **No code is ever transferred.**
+- `video-antiadblock` (M21) is applied first.
+
+## Verification in the extension (`src/shared/quickfix.ts`)
+
+1. Envelope shape, `format === 1`, known `keyId` (bundled keys in `src/shared/quickfix-keys.ts`).
+2. Ed25519 signature check via WebCrypto (`crypto.subtle.verify`). Browsers without Ed25519 hide the channel.
+3. Payload schema: group names `[a-z0-9-]`, at most 20,000 lines, each line at most 4,096 characters.
+4. **Rollback protection:** `version` must be greater than the installed version.
+5. `expires` must lie in the future, and `issued` at most 24 h in the future. Expired data stops being applied.
+
+## Release process
+
+1. Report (S3 button / GitHub issue) → fix in `filters/project-quickfixes.txt` + local test page in
+   `tests/pages/` + E2E test.
+2. Pull request review by the maintainer → merge to `main`.
+3. Workflow `quickfix.yml`: tests → **manual approval** (environment `quickfix-release`) → sign with the
+   CI secret `QUICKFIX_PRIVATE_KEY` → publish to GitHub Pages (custom domain `filters.syntaxshield.de`,
+   see open decision D4). The workflow re-signs weekly (also needs approval) so the 7-day expiry never lapses.
+
+## Keys
+
+- Create a key pair: `node tools/run.mjs tools/quickfix/sign.ts keygen`. Put the public key into
+  `src/shared/quickfix-keys.ts`. Store the private key **only** as the GitHub secret `QUICKFIX_PRIVATE_KEY`,
+  and the keyId as `QUICKFIX_KEY_ID`.
+- **Rotation:**
+  1. Generate a new pair.
+  2. Add the new public key next to the old one and ship an extension update.
+  3. Once most users are on the update (≥ 4 weeks), switch the CI secrets to the new key.
+  4. Remove the old key in the next extension update.
+- Until a production key exists, `QUICKFIX_PUBLIC_KEYS` is empty and the channel reports "not configured".

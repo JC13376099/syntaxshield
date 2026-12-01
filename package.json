@@ -15,7 +15,8 @@
     "typecheck": "tsc -p .",
     "test": "vitest run",
     "test:e2e": "playwright test",
-    "lint:firefox": "web-ext lint --source-dir dist/firefox --self-hosted=false"
+    "lint:firefox": "web-ext lint --source-dir dist/firefox --self-hosted=false",
+    "quickfix:keygen": "node tools/run.mjs tools/quickfix/sign.ts keygen"
   },
   "devDependencies": {
     "@axe-core/playwright": "4.14.0",

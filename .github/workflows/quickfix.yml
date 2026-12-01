@@ -1,0 +1,57 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Quick-fix channel (M12): test -> maintainer approval -> sign -> publish to GitHub Pages.
+# The signing job runs in the protected environment "quickfix-release" (required reviewer:
+# the maintainer). Without passing tests and approval nothing is signed.
+name: quickfix
+on:
+  push:
+    branches: [main]
+    paths: [filters/project-quickfixes.txt]
+  schedule:
+    # weekly re-sign so the 7-day expiry never lapses (still needs approval)
+    - cron: '0 6 * * 1'
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm test
+      - run: npm run compile
+      - run: node tools/run.mjs tools/build.ts --target chromium-test
+      - run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+        env:
+          E2E_CHANNEL: chromium
+  sign-and-publish:
+    needs: test
+    runs-on: ubuntu-latest
+    environment: quickfix-release
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Sign
+        env:
+          QUICKFIX_PRIVATE_KEY: ${{ secrets.QUICKFIX_PRIVATE_KEY }}
+          QUICKFIX_KEY_ID: ${{ secrets.QUICKFIX_KEY_ID }}
+        run: node tools/run.mjs tools/quickfix/sign.ts build --version ${{ github.run_number }} --days 7 --out site/v1/quickfixes.json
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: site
+      - uses: actions/deploy-pages@v4

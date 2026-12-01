@@ -1,0 +1,48 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Build, test and package on every push and pull request.
+name: ci
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  build-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run typecheck
+      - run: npm test
+      - name: Compile filter lists (fails on hard DNR limit breach)
+        run: npm run compile
+      - name: Build all targets + store ZIPs
+        run: |
+          for t in chromium chromium-test firefox safari; do node tools/run.mjs tools/build.ts --target $t --zip; done
+      - name: Reproducible build check (second build must be byte-identical)
+        run: |
+          sha256sum artifacts/*.zip > first.sha
+          rm -rf dist artifacts
+          for t in chromium firefox safari; do node tools/run.mjs tools/build.ts --target $t --zip; done
+          sha256sum -c first.sha
+      - name: Firefox lint (web-ext, errors fail the build)
+        run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
+      - name: E2E (Playwright, Chromium with unpacked extension)
+        run: |
+          npx playwright install --with-deps chromium
+          npx playwright test
+        env:
+          E2E_CHANNEL: chromium
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: syntaxshield-${{ github.sha }}
+          path: |
+            artifacts/*.zip
+            rulesets/*/report.json
+            playwright-report/

@@ -1,67 +1,70 @@
 # TASKS
 
-**Goal:** SyntaxShield, an MV3 ad and tracker blocker built from one codebase. Chrome, Edge, Opera and Firefox ship in 1.0; Safari and mobile follow later.
-**Binding spec:** docs/SPEC.md (amendments A1–A19). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
-
-**Next step:** finish the remaining R1 work. Then M15 (watcher), followed by the other R2 items in SPEC build order.
+**Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
+**Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
+**Last session:** 2026-12-01.
+**Next step:** first, the open R1 items below. Then M15 (watcher) and the remaining Release 2 items, in SPEC build order.
 
 ## Open decisions (product owner)
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| D1 | Firefox minimum version: 128 or 140 | 140 | open |
-| D2 | Scriptlets from subscribed lists on CWS | as specified, plus an inquiry to CWS | open (R2) |
-| D3 | GPL vs App Store | Add an App Store exception and use only lists that are not GPL-only | open (R3) |
-| D4 | Ownership of filters.syntaxshield.de | confirm | open |
-| D5 | Trademark search for "SyntaxShield" | before submission | open |
-| D6 | Accept platform gaps (Safari M19, Firefox S1) | accept | open |
-| — | CLA draft docs/CLA.md | lawyer review | open |
-| — | Benchmark thresholds after the first measurement | — | open |
+| D1 | Firefox minimum version: 128 or 140 | 140 | open (web-ext lint: 0 errors, 2 warnings on 128) |
+| D2 | Scriptlets from subscribed lists on CWS | as specified, plus a written inquiry to CWS | open (R2) |
+| D3 | GPL vs. App Store | App Store exception; only non-GPL-only lists | open (R3) |
+| D4 | Domain/hosting for filters.syntaxshield.de | GitHub Pages with custom domain | open |
+| D5 | Trademark search for "SyntaxShield" (DPMA/EUIPO) | before submission | open |
+| D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | open |
+| D7 | Review the CLA draft docs/CLA.md (legal review) | – | open |
+| D8 | Benchmark thresholds after the first measurement | – | open (benchmark not built yet) |
 
 ## Phase 0
 
-| Item | Built | Tested | Acceptance |
+| Item | Built | Tested | Note |
 |---|---|---|---|
-| policy-review.md, all stores, matrix, sources with dates | ✅ | n/a | ✅, except the open decisions D1–D6 |
+| policy-review.md: matrix of all stores and building blocks, sources with dates | ✅ | n/a | open cells are D1–D6 |
 
-## Release 1 (Core): M1–M14 for Chrome, Edge, Opera, Firefox
+## Release 1 (Core): M1–M14 (+ M17 early, A23)
 
-| ID | Item | Built | Tested | Acceptance criteria |
+| ID | Item | Built | Tested | Evidence / open |
 |---|---|---|---|---|
-| P | Prototype: DNR limits, per-site permission, MAIN world | ☐ | ☐ | Works in Chromium; Firefox via web-ext lint/manual |
-| M1 | Compiler with report | ☐ | ☐ | The report shows total, converted, dropped (with reason), regex count and limits OK. Exit code ≠ 0 on a limit breach |
-| M2 | Default lists plus opt-in lists | ☐ | ☐ | Rulesets for EasyList, EasyPrivacy, EL Germany, uBO filters and URLhaus; opt-in: Annoyances, Cookie |
-| M3 | Filter modes per host | ☐ | ☐ | Off/Basis/Optimal/Komplett take effect immediately; Basis works without host permission |
-| M4 | Cosmetic filters at document_start | ☐ | ☐ | E2E: ad element hidden |
-| M5 | Scriptlets in the MAIN world (5 types) | ☐ | ☐ | Unit tests plus E2E on antiadblock.html |
-| M6 | Parameter removal | ☐ | ☐ | E2E: utm_*/fbclid removed when host access is granted |
-| M7 | Popup | ☐ | ☐ | E2E plus axe |
-| M8 | Badge counter | ☐ | ☐ | Chromium E2E; hidden on Firefox |
-| M9 | Element picker | ☐ | ☐ | E2E: picker saves a rule; works with the keyboard |
-| M10 | Settings (lists, own filters, exceptions, import/export, diagnostics) | ☐ | ☐ | E2E plus axe |
-| M11 | Dynamic rules (own filters, exceptions) | ☐ | ☐ | Unit plus E2E |
-| M12 | Quick-fix channel (Ed25519) | ☐ | ☐ | Unit: signature, expiry, rollback protection; signing tool; CI workflow |
-| M13 | Output modules chromium/firefox/safari | ☐ | ☐ | One shared parser; unit tests per module |
-| M14 | Self-test / diagnostics | ☐ | ☐ | Diagnostics page shows the active features |
-| — | Firefox build plus web-ext lint | ☐ | ☐ | lint reports no errors |
-| — | CI: build, test, ZIP per store | ☐ | ☐ | Workflow present |
-| — | Docs: README (DE/EN), permissions, privacy, THIRD_PARTY_NOTICES, admin, store texts | ☐ | n/a | — |
+| P | Prototype: DNR limits, permission without host access, MAIN world | ✅ | ✅ Edge 158 | Opera/Firefox: manual (browsers not installed) |
+| M1 | Compiler with report (total/converted/dropped/regex/limits) | ✅ | ✅ unit | `npm run compile`; exit code 1 on a hard breach |
+| M2 | Default lists + opt-in lists | ✅ | ✅ E2E | 17,110 default rules (Firefox, incl. E2E test list), within 30,000 |
+| M3 | Filter modes per host, immediate effect | ✅ | ✅ E2E + unit | |
+| M4 | Cosmetic filtering, document_start | ✅ | ✅ E2E | user-origin CSS via insertCSS; flicker not measured |
+| M5 | Scriptlets (5 types, MAIN world) | ✅ | ✅ E2E (static), unit | dynamic path (own filters) not E2E-tested |
+| M6 | Parameter removal | ✅ | ✅ E2E | only with host access (A11), regression test A21 |
+| M7 | Popup | ✅ | ✅ E2E + axe | |
+| M8 | Badge counter | ✅ | ◐ | API enabled; badge display not readable automatically |
+| M9 | Element picker (mouse + keyboard) | ✅ | ✅ E2E | regression: Enter in closed shadow root |
+| M10 | Settings (lists, own filters, exceptions, import/export) | ✅ | ✅ E2E + axe | file picker for import/export manual only |
+| M11 | Dynamic rules / exceptions | ✅ | ✅ E2E + unit | |
+| M12 | Quick-fix channel (Ed25519, rollback, expiry) | ✅ | ✅ unit | production key missing (keygen ready), server D4 |
+| M13 | Output modules chromium/firefox/safari, one parser | ✅ | ✅ unit | Safari module unverified on a device |
+| M14 | Self-test / diagnostics | ✅ | ✅ E2E | |
+| M17 | Context menu, eraser, pause | ✅ | ☐ | E2E for the context menu is still open (picker/eraser logic is tested) |
+| — | Firefox build + web-ext lint | ✅ | ✅ lint 0 errors | Firefox E2E/smoke (`web-ext run`) open: Firefox not installed |
+| — | Reproducible build | ✅ | ✅ locally byte-identical | also checked in CI |
+| — | CI: build/test/zip/lint/E2E, weekly lists, quick-fix signing, CLA | ✅ | ☐ | workflows not yet run on GitHub (no remote) |
+| — | Docs: README DE/EN, permissions, privacy draft, store texts, reviewer notes, admin, checklist, THIRD_PARTY_NOTICES, CONTRIBUTING, CLA draft | ✅ | n/a | privacy policy: fill in controller details |
+| — | Repeat Phase 0 before submission + manual checklist Edge/Opera/Firefox | ☐ | ☐ | |
+| — | Screenshots for stores | ☐ | n/a | |
 
 ## Release 2 (Expansion): M15–M21, S1–S3
 
 | ID | Item | Built | Tested |
 |---|---|---|---|
 | M15 | Platform watcher (Actions, sources.yaml, fixtures, weekly summary, early-warning E2E) | ☐ | ☐ |
-| M16 | List subscriptions | ☐ | ☐ |
-| M17 | Context menu, eraser | ☐ | ☐ |
-| M18 | Domain rules per site | ☐ | ☐ |
-| M19 | Enterprise policies (managed_schema, admin.md) | ☐ | ☐ |
+| M16 | List subscriptions (parser is ready to reuse) | ☐ | ☐ |
+| M18 | Domain rules per site (ID range reserved) | ☐ | ☐ |
+| M19 | Enterprise policies (managed_schema, admin.md started) | ☐ | ☐ |
 | M20 | Sync with local fallback | ☐ | ☐ |
-| M21 | Video/anti-adblock group and hint | ☐ | ☐ |
+| M21 | Video/anti-adblock group (quick-fix order ready) + popup hint (UI ready, detection missing) | ◐ | ☐ |
 | S1 | Tracker overview | ☐ | ☐ |
-| S2 | Cookie banner list (opt-in) | ☐ | ☐ |
-| S3 | "Page is broken" button | ☐ | ☐ |
-| — | Performance benchmark (20 pages) | ☐ | ☐ |
+| S2 | Cookie banner list (opt-in list exists) | ◐ | ☐ |
+| S3 | "Page broken" button | ☐ | ☐ |
+| — | Performance benchmark (20 pages, CI) | ☐ | ☐ |
 
-## Release 3 (Safari, after approval): Safari module, Xcode project via safari-web-extension-packager on macOS
+## Release 3 (Safari, after approval): Xcode project via safari-web-extension-packager on macOS, device test of the Safari module
 ## Release 4 (Mobile): M22
