@@ -24,7 +24,7 @@
 
 | Item | Built | Tested | Note |
 |---|---|---|---|
-| policy-review.md: matrix of all stores and building blocks, sources with dates | ✅ | n/a | D1 decided; open cells D2–D6 |
+| policy-review.md: matrix of all stores and building blocks, sources with dates | ✅ | n/a | D1–D4, D6 decided; open: D5 (trademark) |
 | Review #2 (pre-submission repeat, Chrome/Opera/Firefox/Edge) | ✅ | n/a | 2026-12-01: no policy or limit change; Chrome on-click default (proposed, 2027) has no effect – store build has no required host permissions. Safari/legal sources: repeat before R3 |
 
 ## Release 1 (Core): M1–M14 (+ M17 early, A23)
