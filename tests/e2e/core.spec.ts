@@ -35,12 +35,22 @@ test.describe('network blocking (M1/M2)', () => {
     // Chrome records matched rules asynchronously, so the last block can reach getMatchedRules a
     // moment after the page saw the error. The popup reads the count once on open -> reopen until
     // it is complete (CI flake 2026-12-01: 2 instead of 3).
-    await expect.poll(async () => {
-      await popup.goto(`chrome-extension://${extId}/popup/popup.html?tabId=${tabId}`);
-      await expect(popup.locator('#host')).toHaveText('news.test');
-      await expect(popup.locator('#counter')).toBeVisible();
-      return Number(await popup.locator('#count').textContent());
-    }, { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
+    try {
+      await expect.poll(async () => {
+        await popup.goto(`chrome-extension://${extId}/popup/popup.html?tabId=${tabId}`);
+        await expect(popup.locator('#host')).toHaveText('news.test');
+        await expect(popup.locator('#counter')).toBeVisible();
+        return Number(await popup.locator('#count').textContent());
+      }, { timeout: 10_000 }).toBeGreaterThanOrEqual(3);
+    } catch (e) {
+      // CI-only flake (Linux Chromium, 2 instead of 3, not reproducible on Edge): record what Chrome
+      // reports so the next failure shows which block is missing.
+      const matched = await extPage.evaluate(async (id) => (await chrome.declarativeNetRequest.getMatchedRules({ tabId: id })).rulesMatchedInfo.map((m) => `${m.rule.rulesetId}#${m.rule.ruleId}@${m.timeStamp}`), tabId);
+      const all = await extPage.evaluate(async () => (await chrome.declarativeNetRequest.getMatchedRules({})).rulesMatchedInfo.map((m) => `${m.tabId}:${m.rule.rulesetId}#${m.rule.ruleId}`));
+      test.info().annotations.push({ type: 'matchedRules', description: `tab ${tabId}: ${matched.join(', ')} | all tabs: ${all.join(', ')}` });
+      console.log(`[diag matchedRules] tab ${tabId}: ${matched.join(', ')} | all tabs: ${all.join(', ')}`);
+      throw e;
+    }
     const badge = await extPage.evaluate(async (id) => chrome.action.getBadgeText({ tabId: id }), tabId);
     // Chrome renders the DNR action count as badge text; getBadgeText may not expose it.
     test.info().annotations.push({ type: 'badge', description: `getBadgeText returned "${badge}"` });
@@ -52,7 +62,16 @@ test.describe('exceptions and modes (M3/M11)', () => {
     await sendMessage(extPage, { type: 'site:setMode', host: 'news.test', mode: 'off' });
     const page = await context.newPage();
     await page.goto(NEWS);
-    await expect(page.locator('body')).toHaveAttribute('data-ads-loaded', '1');
+    try {
+      await expect(page.locator('body')).toHaveAttribute('data-ads-loaded', '1');
+    } catch (e) {
+      // CI-only flake 2026-12-01 (ads blocked although the site is "off"): record the rule state.
+      const dyn = await extPage.evaluate(async () => (await chrome.declarativeNetRequest.getDynamicRules()).filter((r) => r.action.type.startsWith('allow')).map((r) => `${r.id}:${r.action.type}:${r.priority}:${JSON.stringify(r.condition)}`));
+      const matched = await extPage.evaluate(async () => (await chrome.declarativeNetRequest.getMatchedRules({})).rulesMatchedInfo.map((m) => `${m.rule.rulesetId}#${m.rule.ruleId}`));
+      test.info().annotations.push({ type: 'siteOff', description: `allow rules: ${dyn.join(' ; ')} | matched: ${matched.join(', ')}` });
+      console.log(`[diag siteOff] allow rules: ${dyn.join(' ; ')} | matched: ${matched.join(', ')}`);
+      throw e;
+    }
     expect(proxy.requests.some((r) => r.includes('pagead2.googlesyndication.com'))).toBe(true);
     const rules = await extPage.evaluate(() => chrome.declarativeNetRequest.getDynamicRules());
     expect(rules.some((r) => r.action.type === 'allowAllRequests' && r.condition.requestDomains?.includes('news.test'))).toBe(true);
