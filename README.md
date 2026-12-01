@@ -72,6 +72,7 @@ the Feedback permission. Never publish it.
 - `docs/SPEC.md`: binding specification and amendments.
 - `TASKS.md`: status, built/tested.
 - `docs/architecture.md`.
+- `docs/watcher.md`: platform watcher (M15) and early-warning tests.
 
 ---
 

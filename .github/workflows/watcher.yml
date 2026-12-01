@@ -1,0 +1,69 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Platform watcher (M15): daily check of browser, W3C, filter-list and store-policy sources.
+# State lives in the branch "watcher-state". Creates GitHub issues; never publishes or merges.
+# Optional AI classification: set repository variable WATCHER_LLM=1 and secret ANTHROPIC_API_KEY.
+name: watcher
+on:
+  schedule:
+    - cron: '23 5 * * *'
+  workflow_dispatch:
+    inputs:
+      mode:
+        description: 'live = real sources; fixtures = self-test with sample feeds (creates [TEST] issues labelled watcher-test)'
+        type: choice
+        options: [live, fixtures]
+        default: live
+concurrency:
+  group: watcher
+  cancel-in-progress: false
+permissions:
+  contents: write
+  issues: write
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - name: Unit tests of the watcher
+        run: npx vitest run tests/unit/watcher.test.ts
+      - name: Fixture self-test (creates test issues twice -> must not duplicate)
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'fixtures'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+        run: |
+          node tools/run.mjs tools/watcher/cli.ts --fixtures --create-issues
+          node tools/run.mjs tools/watcher/cli.ts --fixtures --create-issues --expect-no-new
+      - name: Load state branch
+        if: github.event_name == 'schedule' || inputs.mode == 'live'
+        run: |
+          if git ls-remote --exit-code --heads origin watcher-state >/dev/null; then
+            git fetch origin watcher-state
+            git worktree add watcher-state origin/watcher-state
+          else
+            mkdir -p watcher-state
+          fi
+      - name: Run watcher
+        if: github.event_name == 'schedule' || inputs.mode == 'live'
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          WATCHER_LLM: ${{ vars.WATCHER_LLM }}
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node tools/run.mjs tools/watcher/cli.ts --state watcher-state/state.json --weekly auto
+      - name: Save state branch
+        if: github.event_name == 'schedule' || inputs.mode == 'live'
+        run: |
+          cd watcher-state
+          git config user.name "syntaxshield-bot"
+          git config user.email "syntaxshield-bot@users.noreply.github.com"
+          if [ ! -d .git ] && [ ! -f .git ]; then
+            git init -q -b watcher-state
+            git remote add origin "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git"
+          fi
+          git add state.json
+          git commit -qm "watcher state $(date -u +%F)" || exit 0
+          git push origin HEAD:watcher-state

@@ -1,0 +1,2 @@
+)]}'
+{"total_count":2,"features":[{"id":2,"name":"New RuleCondition key for declarativeNetRequest","summary":"Adds a new condition available in Chrome 150.","updated":{"when":"2026-12-08"}},{"id":1,"name":"Old extension feature","summary":"x","updated":{"when":"2026-11-01"}}]}

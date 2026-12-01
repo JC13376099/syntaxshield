@@ -178,7 +178,10 @@ test.describe('element picker (M9)', () => {
 
 test.describe('diagnostics and accessibility (M14, rule 13)', () => {
   test('diagnostics lists detected features', async ({ extPage }) => {
-    const d = await sendMessage<{ features: Record<string, boolean>; availableStaticRules: number | null; lastApply: { ok: boolean } }>(extPage, { type: 'diag:get' });
+    type Diag = { features: Record<string, boolean>; availableStaticRules: number | null; lastApply: { ok: boolean } | null };
+    // The install-time apply may still be finishing right after startup (seen flaky on Edge).
+    await expect.poll(async () => (await sendMessage<Diag>(extPage, { type: 'diag:get' })).lastApply, { timeout: 10_000 }).not.toBeNull();
+    const d = await sendMessage<Diag & { lastApply: { ok: boolean } }>(extPage, { type: 'diag:get' });
     expect(d.features.registerContentScripts).toBe(true);
     expect(d.features.mainWorld).toBe(true);
     expect(d.features.matchedRules).toBe(true);

@@ -3,7 +3,7 @@
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
 **Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
 **Last session:** 2026-12-01.
-**Next step:** first, the open R1 items below. Then M15 (watcher) and the remaining Release 2 items, in SPEC build order.
+**Next step:** M16 (list subscriptions), then M17 E2E, M18–M21, S1–S3, benchmark (SPEC build order). Open R1 items remain (real Firefox/Opera tests, screenshots).
 
 ## Open decisions (product owner)
 
@@ -55,7 +55,7 @@
 
 | ID | Item | Built | Tested |
 |---|---|---|---|
-| M15 | Platform watcher (Actions, sources.yaml, fixtures, weekly summary, early-warning E2E) | ☐ | ☐ |
+| M15 | Platform watcher (Actions, sources.yaml, fixtures, weekly summary, early-warning E2E), docs/watcher.md | ✅ | ✅ unit 14 + CLI fixture self-test + 2 live dry runs (21/21 sources reachable, no false alarms) – GitHub workflows not yet run (no remote); draft PRs (optional) not built |
 | M16 | List subscriptions (parser is ready to reuse) | ☐ | ☐ |
 | M18 | Domain rules per site (ID range reserved) | ☐ | ☐ |
 | M19 | Enterprise policies (managed_schema, admin.md started) | ☐ | ☐ |

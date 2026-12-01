@@ -1,0 +1,113 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Early-warning tests (M15 item 6): weekly E2E suite against pre-release browser channels.
+# Branded Chrome ignores --load-extension (Chrome 137+), so Chrome Beta/Dev use the unbranded
+# "Chrome for Testing" builds of those channels. Firefox Beta/Nightly: lint + load smoke test.
+# A failure opens (or comments on) an issue with label relevanz:hoch.
+name: early-warning
+on:
+  schedule:
+    - cron: '41 6 * * 3'
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  chromium-channels:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - { name: chrome-beta, browser: chrome, install: 'chrome@beta' }
+          - { name: chrome-dev, browser: chrome, install: 'chrome@dev' }
+          - { name: msedge-beta, browser: edge, channel: msedge-beta }
+          - { name: msedge-dev, browser: edge, channel: msedge-dev }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run compile
+      - run: |
+          node tools/run.mjs tools/build.ts --target chromium
+          node tools/run.mjs tools/build.ts --target chromium-test
+      - name: Install pre-release browser
+        id: browser
+        run: |
+          if [ -n "${{ matrix.install }}" ]; then
+            npx playwright install-deps chromium
+            path=$(npx --yes @puppeteer/browsers@3.2.7 install ${{ matrix.install }} --path "$RUNNER_TEMP/browsers" --format "{{path}}")
+            echo "E2E_EXECUTABLE=$path" >> "$GITHUB_ENV"
+          else
+            npx playwright install --with-deps ${{ matrix.channel }}
+            echo "E2E_CHANNEL=${{ matrix.channel }}" >> "$GITHUB_ENV"
+          fi
+      - name: E2E suite
+        run: npx playwright test
+      - name: Report failure as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Frühwarnung: E2E fehlgeschlagen in ${{ matrix.name }}"
+          run_url="${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          body="Der wöchentliche Frühwarn-Test gegen **${{ matrix.name }}** ist fehlgeschlagen.
+
+          Lauf: $run_url
+
+          Maßnahme: Fehler analysieren, Kompatibilität vor dem Stable-Release herstellen, Regressionstest ergänzen."
+          gh label create "relevanz:hoch" --color b60205 --force >/dev/null
+          gh label create "browser:${{ matrix.browser }}" --force >/dev/null
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Erneut fehlgeschlagen: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            gh issue create --title "$title" --body "$body" --label "relevanz:hoch" --label "browser:${{ matrix.browser }}" --label watcher
+          fi
+
+  firefox-channels:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        channel: [beta, nightly]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      - run: npm run compile
+      - run: node tools/run.mjs tools/build.ts --target firefox
+      - run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
+      - name: Install Firefox ${{ matrix.channel }}
+        run: |
+          path=$(npx --yes @puppeteer/browsers@3.2.7 install firefox@${{ matrix.channel }} --path "$RUNNER_TEMP/browsers" --format "{{path}}")
+          echo "FIREFOX_BIN=$path" >> "$GITHUB_ENV"
+      - name: Load smoke test (extension installs without errors)
+        run: |
+          timeout 90 npx web-ext run --source-dir dist/firefox --firefox="$FIREFOX_BIN" --arg=-headless --no-input --no-reload --verbose > ff.log 2>&1 || true
+          grep -E "Installed .* as a temporary add-on" ff.log
+          ! grep -iE "Error.*(manifest|background|syntaxshield)" ff.log
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: firefox-${{ matrix.channel }}-log
+          path: ff.log
+      - name: Report failure as issue
+        if: failure()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          title="Frühwarnung: Firefox ${{ matrix.channel }} – Erweiterung lädt nicht"
+          gh label create "relevanz:hoch" --color b60205 --force >/dev/null
+          gh label create "browser:firefox" --force >/dev/null
+          existing=$(gh issue list --state open --search "\"$title\" in:title" --json number --jq '.[0].number')
+          if [ -n "$existing" ]; then
+            gh issue comment "$existing" --body "Erneut fehlgeschlagen: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}"
+          else
+            gh issue create --title "$title" --body "Lint oder Lade-Test in Firefox ${{ matrix.channel }} fehlgeschlagen. Lauf: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" --label "relevanz:hoch" --label "browser:firefox" --label watcher
+          fi

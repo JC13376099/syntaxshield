@@ -1,0 +1,138 @@
+# SPDX-License-Identifier: GPL-3.0-or-later
+# Platform watcher sources (M15). Every URL was checked on 2026-12-01 (status/format in "checked").
+# Feeds and the GitHub API are preferred over HTML. Each source is fetched at most once per day.
+# robots.txt is honoured for every non-API request.
+#
+# type: rss | atom | github-issues | github-commits | github-releases | chromestatus | html
+# policy: true  -> store policy page; any change = relevance "hoch" (+ hint to policy-review rows)
+
+settings:
+  # Items below this relevance only go into the weekly summary (no individual issue).
+  minIssueRelevance: mittel
+  keywords:
+    - declarativeNetRequest
+    - DNR
+    - RuleCondition
+    - scripting
+    - userScripts
+    - permissions
+    - manifest
+    - Manifest V4
+    - deprecat
+    - content blocker
+    - extension
+  maxItemsPerSource: 30
+
+sources:
+  chrome:
+    - id: chrome-extensions-whats-new
+      type: html
+      url: https://developer.chrome.com/docs/extensions/whats-new
+      checked: "200 HTML (no feed offered)"
+    - id: chrome-developers-blog
+      type: rss
+      url: https://developer.chrome.com/static/blog/feed.xml
+      checked: "200 RSS"
+    - id: chrome-releases-blog
+      type: atom
+      url: https://chromereleases.googleblog.com/feeds/posts/default
+      checked: "200 Atom (redirects to feedburner)"
+    - id: chromestatus-extensions
+      type: chromestatus
+      url: https://chromestatus.com/api/v0/features?q=extensions&num=40
+      checked: "200 JSON API (features.xml feed was retired by chromestatus)"
+    - id: chromium-extensions-list
+      type: html
+      url: https://groups.google.com/a/chromium.org/g/chromium-extensions
+      enabled: false
+      checked: "Google Groups offers no working RSS/Atom feed (404) and renders via JS - disabled; covered by chromestatus + What's new"
+  edge:
+    - id: edge-release-notes
+      type: html
+      url: https://learn.microsoft.com/en-us/deployedge/microsoft-edge-relnote-stable-channel
+      checked: "200 HTML"
+    - id: edge-dev-blog
+      type: rss
+      url: https://blogs.windows.com/msedgedev/feed/
+      checked: "200 RSS"
+  opera:
+    - id: opera-desktop-blog
+      type: rss
+      url: https://blogs.opera.com/desktop/feed/
+      checked: "200 RSS"
+    - id: opera-news-blog
+      type: rss
+      url: https://blogs.opera.com/news/feed/
+      checked: "200 RSS"
+  firefox:
+    - id: mdn-firefox-releases
+      type: github-commits
+      url: https://api.github.com/repos/mdn/content/commits?path=files/en-us/mozilla/firefox/releases&per_page=20
+      checked: "200 GitHub API"
+    - id: mozilla-addons-blog
+      type: rss
+      url: https://blog.mozilla.org/addons/feed/
+      checked: "200 RSS"
+  safari:
+    - id: apple-developer-releases
+      type: rss
+      url: https://developer.apple.com/news/releases/rss/releases.rss
+      checked: "200 RSS (includes Safari releases)"
+    - id: webkit-blog
+      type: rss
+      url: https://webkit.org/feed/
+      checked: "200 RSS"
+  w3c:
+    - id: w3c-webextensions-issues
+      type: github-issues
+      url: https://api.github.com/repos/w3c/webextensions/issues?state=all&sort=updated&per_page=30
+      checked: "200 GitHub API"
+    - id: w3c-webextensions-minutes
+      type: github-commits
+      url: https://api.github.com/repos/w3c/webextensions/commits?path=_minutes&per_page=20
+      checked: "200 GitHub API"
+  lists:
+    - id: easylist-commits
+      type: github-commits
+      url: https://api.github.com/repos/easylist/easylist/commits?per_page=30
+      checked: "200 GitHub API"
+    - id: ublock-releases
+      type: github-releases
+      url: https://api.github.com/repos/gorhill/uBlock/releases?per_page=10
+      checked: "200 GitHub API"
+  stores:
+    - id: policy-chrome-web-store
+      type: html
+      policy: true
+      browser: chrome
+      policyRows: "Spalte Chrome, alle Zeilen (Abschnitte 3 und 4)"
+      url: https://developer.chrome.com/docs/webstore/program-policies/policies
+      checked: "200 HTML"
+    - id: policy-edge-addons
+      type: html
+      policy: true
+      browser: edge
+      policyRows: "Spalte Edge, alle Zeilen (Abschnitte 3 und 4)"
+      url: https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies
+      checked: "200 HTML"
+    - id: policy-opera-addons
+      type: html
+      policy: true
+      browser: opera
+      policyRows: "Spalte Opera, besonders M1 (Quellcode/Minifizierung)"
+      url: https://help.opera.com/en/extensions/acceptance-criteria/
+      checked: "200 HTML"
+    - id: policy-firefox-amo
+      type: html
+      policy: true
+      browser: firefox
+      policyRows: "Spalte Firefox, besonders M1, M12, M16 und Datenschutz"
+      url: https://extensionworkshop.com/documentation/publish/add-on-policies/
+      checked: "200 HTML"
+    - id: policy-apple-review
+      type: html
+      policy: true
+      browser: safari
+      policyRows: "Spalte Safari, besonders M2/M5 (D3) und Datenschutz"
+      url: https://developer.apple.com/app-store/review/guidelines/
+      checked: "200 HTML"

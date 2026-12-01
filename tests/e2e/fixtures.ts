@@ -52,9 +52,11 @@ export async function launchWithExtension(extDir: string, proxyPort: number): Pr
   const userDataDir = fs.mkdtempSync(path.join(os.tmpdir(), 'ss-e2e-'));
   // Branded Chrome ignores --load-extension (Chrome 137+). Use Playwright's Chromium (CI/Linux)
   // or Microsoft Edge (E2E_CHANNEL=msedge, default on Windows).
+  // E2E_EXECUTABLE: a downloaded pre-release browser (Chrome for Testing beta/dev) – M15 early warning.
   const channel = process.env.E2E_CHANNEL ?? (process.platform === 'win32' ? 'msedge' : 'chromium');
+  const browser = process.env.E2E_EXECUTABLE ? { executablePath: process.env.E2E_EXECUTABLE } : { channel };
   return chromium.launchPersistentContext(userDataDir, {
-    channel,
+    ...browser,
     headless: true,
     proxy: { server: `http://127.0.0.1:${proxyPort}`, bypass: '<-loopback>' },
     args: [

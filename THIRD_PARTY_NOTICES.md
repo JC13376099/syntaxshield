@@ -40,5 +40,8 @@ compatibility.
 | @axe-core/playwright (axe-core) | 4.14.0 | MPL-2.0 |
 | web-ext | 10.8.0 | MPL-2.0 |
 | @types/chrome, @types/node | 0.3.7, 26.6.6 | MIT |
+| yaml (watcher config) | 2.9.1 | ISC |
+| @anthropic-ai/sdk (optional watcher AI classification) | 1.8.0 | Apache-2.0 |
+| @puppeteer/browsers (CI only, via npx: Chrome for Testing / Firefox pre-release downloads) | 3.2.7 | Apache-2.0 |
 
 `webextension-polyfill` is **not** used (archived 2026-07-30; amendment A13).
