@@ -78,30 +78,39 @@ describe('site rules (M3/M11)', () => {
 });
 
 describe('content script registrations', () => {
+  const ubo = { id: 'ubo-filters', hosts: ['news.com', 'shop.com', 'basic.com', 'off.com'] };
+
   it('registers nothing without host access (basic works without permissions)', () => {
-    expect(buildRegistrations(defaults, [], ['ubo-filters'], true)).toEqual([]);
+    expect(buildRegistrations(defaults, [], [ubo], true)).toEqual([]);
   });
 
-  it('with <all_urls> and default optimal: scriptlets everywhere except weaker sites', () => {
-    const s = { ...defaults, defaultMode: 'optimal' as const, hostModes: { 'off.com': 'off' as const, 'basic.com': 'basic' as const } };
-    const regs = buildRegistrations(s, ['<all_urls>'], ['ubo-filters'], true);
+  it('default optimal: scriptlet file only for hosts with scriptlets, minus weaker sites', () => {
+    const s = { ...defaults, defaultMode: 'optimal' as const, hostModes: { 'off.com': 'off' as const, 'basic.com': 'basic' as const, 'unrelated.org': 'basic' as const } };
+    const regs = buildRegistrations(s, ['<all_urls>'], [ubo], true);
     expect(regs[0]).toMatchObject({ id: 'ss-cosmetic', matches: ['<all_urls>'], excludeMatches: ['*://off.com/*', '*://*.off.com/*'] });
     expect(regs[1]).toMatchObject({
       id: 'ss-scriptlets-ubo-filters',
       world: 'MAIN',
-      matches: ['<all_urls>'],
+      matches: ['*://basic.com/*', '*://*.basic.com/*', '*://news.com/*', '*://*.news.com/*', '*://off.com/*', '*://*.off.com/*', '*://shop.com/*', '*://*.shop.com/*'],
       excludeMatches: ['*://basic.com/*', '*://*.basic.com/*', '*://off.com/*', '*://*.off.com/*'],
     });
   });
 
-  it('with default basic: scriptlets only on sites set to optimal/complete', () => {
-    const s = { ...defaults, hostModes: { 'news.com': 'optimal' as const, 'm.news.com': 'basic' as const } };
-    const regs = buildRegistrations(s, ['*://news.com/*', '*://*.news.com/*'], ['ubo-filters'], true);
+  it('regression: never registers scriptlets for every site (<all_urls>)', () => {
+    const s = { ...defaults, defaultMode: 'complete' as const };
+    const regs = buildRegistrations(s, ['<all_urls>'], [ubo], true);
+    expect(regs.filter((r) => r.world === 'MAIN').every((r) => !r.matches.includes('<all_urls>'))).toBe(true);
+  });
+
+  it('default basic: only hosts set to optimal/complete that have scriptlets', () => {
+    const s = { ...defaults, hostModes: { 'news.com': 'optimal' as const, 'm.news.com': 'basic' as const, 'other.org': 'optimal' as const } };
+    const regs = buildRegistrations(s, ['<all_urls>'], [ubo], true);
     expect(regs[1]).toMatchObject({ matches: ['*://news.com/*', '*://*.news.com/*'], excludeMatches: ['*://m.news.com/*', '*://*.m.news.com/*'] });
   });
 
-  it('omits scriptlets where the MAIN world is unsupported', () => {
+  it('omits scriptlets where the MAIN world is unsupported or no host matches', () => {
     const s = { ...defaults, defaultMode: 'optimal' as const };
-    expect(buildRegistrations(s, ['<all_urls>'], ['ubo-filters'], false).map((r) => r.id)).toEqual(['ss-cosmetic']);
+    expect(buildRegistrations(s, ['<all_urls>'], [ubo], false).map((r) => r.id)).toEqual(['ss-cosmetic']);
+    expect(buildRegistrations(defaults, ['<all_urls>'], [ubo], true).map((r) => r.id)).toEqual(['ss-cosmetic']);
   });
 });

@@ -16,6 +16,8 @@ export interface ListIndexEntry {
   scriptlets: number;
   hasCosmetic: boolean;
   hasScriptlets: boolean;
+  /** Hosts that have scriptlet rules in this list (registration matches). */
+  scriptletHosts?: string[];
 }
 
 export interface ListIndex {

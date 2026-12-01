@@ -61,6 +61,7 @@ for (const target of targets) {
       scriptlets: l.report.converted.scriptlet,
       hasCosmetic: l.report.converted.cosmetic > 0,
       hasScriptlets: Object.keys(l.scriptlets.byHost).length > 0,
+      scriptletHosts: Object.keys(l.scriptlets.byHost).sort(),
       ...(meta.testOnly ? { testOnly: true } : {}),
     });
   }

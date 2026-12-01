@@ -130,7 +130,9 @@ async function syncContentScripts(settings: Settings, errors: string[]): Promise
   const features = await detectFeatures();
   if (!features.registerContentScripts) return;
   const index = await getListIndex();
-  const scriptletLists = index.lists.filter((l) => l.hasScriptlets && settings.enabledLists.includes(l.id)).map((l) => l.id);
+  const scriptletLists = index.lists
+    .filter((l) => l.hasScriptlets && settings.enabledLists.includes(l.id))
+    .map((l) => ({ id: l.id, hosts: l.scriptletHosts ?? [] }));
   const regs = buildRegistrations(settings, await grantedOrigins(), scriptletLists, features.mainWorld);
   try {
     const existing = await ext.scripting.getRegisteredContentScripts();
