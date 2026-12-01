@@ -8,7 +8,7 @@ as `managed_schema.json`. Policy changes take effect immediately (Firefox: after
 
 | Key | Type | Effect |
 |---|---|---|
-| `enforcedLists` | string[] | Filter list ids that are always enabled (ids: `docs/../tools/compiler/lists.json`, e.g. `easylist`, `easyprivacy`, `easylistgermany`, `ubo-filters`, `ubo-privacy`, `urlhaus`, `params`, `fanboy-annoyance`, `easylist-cookie`) |
+| `enforcedLists` | string[] | Filter list ids that are always enabled (ids from `tools/compiler/lists.json`, e.g. `easylist`, `easyprivacy`, `easylistgermany`, `ubo-filters`, `ubo-privacy`, `urlhaus`, `params`, `fanboy-annoyance`, `easylist-cookie`) |
 | `blockedLists` | string[] | List ids that can never be enabled |
 | `exceptions` | string[] | Domains where SyntaxShield is off (allowAllRequests), e.g. intranet hosts |
 | `defaultMode` | `basic` \| `optimal` \| `complete` | Default filter mode (`optimal`/`complete` also need host access, e.g. via `ExtensionSettings` → `runtime_allowed_hosts` / force-install with granted permissions) |
