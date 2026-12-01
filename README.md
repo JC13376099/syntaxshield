@@ -11,7 +11,7 @@ Repository: https://github.com/JC13376099/syntaxshield
 ## English
 
 ### Prerequisites
-- Node.js 22 or newer (developed with Node 27) and npm.
+- Node.js 22 or 26 LTS and npm (tested: 22.23, 26.13). Node 27 pre-releases break `web-ext run`.
 - Optional:
   - Microsoft Edge, for local E2E tests on Windows;
   - Playwright Chromium, for E2E on Linux/CI;
@@ -81,7 +81,7 @@ the Feedback permission. Never publish it.
 ## Deutsch
 
 ### Voraussetzungen
-- Node.js 22 oder neuer (entwickelt mit Node 27) und npm.
+- Node.js 22 oder 26 LTS und npm (getestet: 22.23, 26.13). Node-27-Vorabversionen brechen `web-ext run`.
 - Optional:
   - Microsoft Edge für lokale E2E-Tests unter Windows;
   - Playwright-Chromium für E2E unter Linux/CI;
