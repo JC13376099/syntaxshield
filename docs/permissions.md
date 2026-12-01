@@ -20,7 +20,7 @@ owner's approval (SPEC rule 5).
 | Permission | Used by | When requested | Without it |
 |---|---|---|---|
 | `<all_urls>` (or a single site origin) — `optional_host_permissions` | M3 Optimal/Komplett, M4, M5, M6, M17 eraser | User selects mode Optimal/Komplett (per site → only that origin; as default → `<all_urls>`). | Mode stays effectively "Basis" for that site: network blocking works, cosmetic filters/scriptlets/parameter removal do not. The popup explains this and offers the grant. |
-| `declarativeNetRequestFeedback` | S1, M18 tracker overview | User opens the tracker overview. | Popup counter still works via `activeTab`; per-domain overview hidden with explanation. |
+| ~~`declarativeNetRequestFeedback`~~ | – | **Not requested** (A29): the counter and the tracker overview (S1/M18) use `getMatchedRules` with the `activeTab` grant of the popup, so the permission would be redundant. Only the E2E test build declares it. | – |
 | `https://filters.syntaxshield.de/*` | M12 | User enables the quick-fix channel. | Channel off; nothing is fetched. |
 | Origin of a subscribed list (exactly that host) | M16 | User subscribes a list URL. | Subscription not added. |
 

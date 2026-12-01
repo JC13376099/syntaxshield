@@ -14,6 +14,8 @@ export const FEATURES = {
    * recommended option (a) keeps them on; if CWS answers negatively, set to false for 'chromium'.
    */
   subscriptionScriptlets: target === 'chromium' || target === 'firefox' || target === 'safari',
-  /** E2E build only: allow http:// list URLs on *.test hosts (local test server). */
+  /** E2E build only: http:// list URLs on *.test hosts and test hooks (e.g. triggering context-menu actions). */
   allowTestHttpLists: e2e,
+  /** E2E build only: test hooks such as triggering context-menu actions. */
+  e2eHooks: e2e,
 } as const;

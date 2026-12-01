@@ -473,5 +473,81 @@
         "content": "$1"
       }
     }
+  },
+  "popupOverview": {
+    "message": "Tracker overview"
+  },
+  "popupOverviewEmpty": {
+    "message": "No third-party domains found on this page."
+  },
+  "popupOverviewNoAccess": {
+    "message": "The overview is not available for this page."
+  },
+  "popupOverviewNoStatus": {
+    "message": "This browser does not report which requests were blocked. You can still set rules."
+  },
+  "popupStatusBlocked": {
+    "message": "blocked"
+  },
+  "popupStatusNotBlocked": {
+    "message": "not blocked"
+  },
+  "popupUnattributed": {
+    "message": "$N$ more blocked requests without a clear domain.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupRuleFor": {
+    "message": "Rule for $H$",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "choiceDefault": {
+    "message": "Default (filter lists)"
+  },
+  "choiceBlockSite": {
+    "message": "Block on this website"
+  },
+  "choiceBlockAll": {
+    "message": "Block everywhere"
+  },
+  "choiceAllowSite": {
+    "message": "Allow on this website"
+  },
+  "choiceAllowAll": {
+    "message": "Allow everywhere"
+  },
+  "optDomainRules": {
+    "message": "Domain rules"
+  },
+  "optDomainRulesHelp": {
+    "message": "Your rules from the tracker overview: block or allow a domain on one website or everywhere. They take precedence over the filter lists."
+  },
+  "optDomainRulesEmpty": {
+    "message": "No domain rules yet."
+  },
+  "optDomain": {
+    "message": "Domain"
+  },
+  "optAppliesTo": {
+    "message": "Applies to"
+  },
+  "optAction": {
+    "message": "Action"
+  },
+  "optScopeAll": {
+    "message": "all websites"
+  },
+  "optActionBlock": {
+    "message": "block"
+  },
+  "optActionAllow": {
+    "message": "allow"
   }
 }

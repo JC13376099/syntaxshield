@@ -11,7 +11,7 @@ test('store build: manifest permissions match docs/permissions.md exactly', asyn
   const m = await extPage.evaluate(() => chrome.runtime.getManifest());
   expect([...(m.permissions ?? [])].sort()).toEqual(['activeTab', 'alarms', 'contextMenus', 'declarativeNetRequest', 'scripting', 'storage']);
   expect(m.optional_host_permissions).toEqual(['<all_urls>']);
-  expect((m as { optional_permissions?: string[] }).optional_permissions).toEqual(['declarativeNetRequestFeedback']);
+  expect((m as { optional_permissions?: string[] }).optional_permissions).toBeUndefined();
   expect(m.host_permissions ?? []).toEqual([]);
   const enabled = await extPage.evaluate(() => chrome.declarativeNetRequest.getEnabledRulesets());
   expect(enabled).not.toContain('e2e-test');

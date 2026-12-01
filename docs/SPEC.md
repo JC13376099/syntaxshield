@@ -36,6 +36,15 @@
 - scriptlets from lists: catalog only (parser), injected via executeScript (best-effort timing, A25); build flag `FEATURES.subscriptionScriptlets` for decision D2
 - the host permission is not revoked automatically on unsubscribe (it may overlap with site access)
 - the E2E build alone allows http on *.test (flag + CSP) |
+| A29 | 2026-12-01 | M17/M18/S1 implementation | **Tracker overview:**
+- **Domains:** from the page itself (Resource Timing + DOM, read via `activeTab`).
+- **Blocked status:** from `getMatchedRules`, mapped to domains through the matched rules (`requestDomains`, `||host`). Resource Timing cannot tell blocked from loaded cross-origin requests (verified in E2E). Firefox has no blocked status, but rules can still be set there.
+
+**Permissions:** `declarativeNetRequestFeedback` is therefore no longer requested; this removes an optional permission from rule 5 (redundant).
+
+**Domain rules:** "only this website" uses `topDomains` where the browser reports it, otherwise `initiatorDomains`; priority 50.
+
+**M17:** "Element entfernen" runs the picker in eraser mode. Menu actions are E2E-tested through an E2E-build-only hook. |
 | A25 | 2026-12-01 | Scriptlets (M5) | Static list scriptlets are packaged MAIN-world files per list, registered at document_start (reliable timing). Scriptlets from own filters or quick fixes are injected via `executeScript(world: MAIN, injectImmediately)`, which is best-effort timing. |
 
 ## B. Original requirements (verbatim)

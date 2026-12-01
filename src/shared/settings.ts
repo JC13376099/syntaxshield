@@ -4,6 +4,7 @@
 import { hostnameChain } from './filters/cosmetic';
 import { normalizeHostname } from './filters/parser';
 import { checkListUrl, MAX_SUBSCRIPTIONS, type Subscription } from './subscriptions';
+import { sanitizeDomainRules, type DomainRule } from './domain-rules';
 
 export type Mode = 'off' | 'basic' | 'optimal' | 'complete';
 export const MODES: readonly Mode[] = ['off', 'basic', 'optimal', 'complete'];
@@ -22,6 +23,8 @@ export interface Settings {
   quickfixEnabled: boolean;
   /** Subscribed filter lists by URL (M16). Small: URLs only; list data lives in storage.local. */
   subscriptions: Subscription[];
+  /** Per-site / global domain block-allow rules (M18). */
+  domainRules: DomainRule[];
 }
 
 export const SETTINGS_KEY = 'settings';
@@ -35,6 +38,7 @@ export function defaultSettings(defaultLists: readonly string[]): Settings {
     customFilters: '',
     quickfixEnabled: false,
     subscriptions: [],
+    domainRules: [],
   };
 }
 
@@ -46,7 +50,7 @@ const isMode = (m: unknown): m is Mode => typeof m === 'string' && (MODES as rea
  */
 export function sanitizeSettings(input: unknown, knownLists: readonly string[], defaults: Settings): Settings {
   const src = (input && typeof input === 'object' ? input : {}) as Record<string, unknown>;
-  const out: Settings = { ...defaults, hostModes: {}, enabledLists: [...defaults.enabledLists], subscriptions: [] };
+  const out: Settings = { ...defaults, hostModes: {}, enabledLists: [...defaults.enabledLists], subscriptions: [], domainRules: [] };
   if (isMode(src.defaultMode) && src.defaultMode !== 'off') out.defaultMode = src.defaultMode;
   if (src.hostModes && typeof src.hostModes === 'object') {
     for (const [host, mode] of Object.entries(src.hostModes as Record<string, unknown>)) {
@@ -71,6 +75,7 @@ export function sanitizeSettings(input: unknown, knownLists: readonly string[], 
       out.subscriptions.push({ url: check.url, enabled: enabled !== false });
     }
   }
+  out.domainRules = sanitizeDomainRules(src.domainRules);
   return out;
 }
 

@@ -473,5 +473,81 @@
         "content": "$1"
       }
     }
+  },
+  "popupOverview": {
+    "message": "Tracker-Übersicht"
+  },
+  "popupOverviewEmpty": {
+    "message": "Keine Drittanbieter-Domains auf dieser Seite gefunden."
+  },
+  "popupOverviewNoAccess": {
+    "message": "Die Übersicht ist für diese Seite nicht verfügbar."
+  },
+  "popupOverviewNoStatus": {
+    "message": "Dieser Browser meldet nicht, welche Anfragen blockiert wurden. Regeln kannst du trotzdem festlegen."
+  },
+  "popupStatusBlocked": {
+    "message": "blockiert"
+  },
+  "popupStatusNotBlocked": {
+    "message": "nicht blockiert"
+  },
+  "popupUnattributed": {
+    "message": "$N$ weitere blockierte Anfragen ohne eindeutige Domain.",
+    "placeholders": {
+      "n": {
+        "content": "$1"
+      }
+    }
+  },
+  "popupRuleFor": {
+    "message": "Regel für $H$",
+    "placeholders": {
+      "h": {
+        "content": "$1"
+      }
+    }
+  },
+  "choiceDefault": {
+    "message": "Standard (Filterlisten)"
+  },
+  "choiceBlockSite": {
+    "message": "Auf dieser Website blockieren"
+  },
+  "choiceBlockAll": {
+    "message": "Überall blockieren"
+  },
+  "choiceAllowSite": {
+    "message": "Auf dieser Website erlauben"
+  },
+  "choiceAllowAll": {
+    "message": "Überall erlauben"
+  },
+  "optDomainRules": {
+    "message": "Domain-Regeln"
+  },
+  "optDomainRulesHelp": {
+    "message": "Eigene Regeln aus der Tracker-Übersicht: eine Domain auf einer Website oder überall blockieren bzw. erlauben. Sie haben Vorrang vor den Filterlisten."
+  },
+  "optDomainRulesEmpty": {
+    "message": "Noch keine Domain-Regeln."
+  },
+  "optDomain": {
+    "message": "Domain"
+  },
+  "optAppliesTo": {
+    "message": "Gilt für"
+  },
+  "optAction": {
+    "message": "Aktion"
+  },
+  "optScopeAll": {
+    "message": "alle Websites"
+  },
+  "optActionBlock": {
+    "message": "blockieren"
+  },
+  "optActionAllow": {
+    "message": "erlauben"
   }
 }

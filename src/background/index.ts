@@ -9,6 +9,9 @@ import { inRange } from '../shared/rule-ids';
 import { hostPatterns, resolveMode, sanitizeSettings, siteKey, withHostMode, type Settings } from '../shared/settings';
 import { applyAll } from './apply';
 import { injectCosmetic, injectSelector } from './cosmetic';
+import { trackerOverview } from './overview';
+import { normalizeHostname } from '../shared/filters/parser';
+import { setDomainRule } from '../shared/domain-rules';
 import { availableStaticRules, conditionKeys, detectFeatures, runtimeLimits } from './features';
 import { checkQuickfix, QUICKFIX_ALARM, quickfixConfigured, scheduleQuickfix } from './quickfix';
 import { FEATURES } from '../shared/features';
@@ -76,20 +79,21 @@ function createMenus(): void {
   });
 }
 
-ext.contextMenus?.onClicked.addListener((info, tab) => {
+/** Context-menu actions. Separate function so the E2E build can trigger it (menus cannot be clicked by automation). */
+async function handleMenuClick(menuItemId: string | number, tab: { id?: number; url?: string } | undefined): Promise<void> {
   if (!tab?.id || !tab.url) return;
   const tabId = tab.id;
-  void (async () => {
-    if (info.menuItemId === 'ss-block') await startPicker(tabId, false);
-    else if (info.menuItemId === 'ss-erase') await startPicker(tabId, true);
-    else if (info.menuItemId === 'ss-pause') {
-      const host = siteKey(new URL(tab.url!).hostname);
-      if (!host) return;
-      await updateSettings(withHostMode(await loadSettings(), host, 'off'));
-      await ext.tabs.reload(tabId);
-    }
-  })();
-});
+  if (menuItemId === 'ss-block') await startPicker(tabId, false);
+  else if (menuItemId === 'ss-erase') await startPicker(tabId, true);
+  else if (menuItemId === 'ss-pause') {
+    const host = siteKey(new URL(tab.url).hostname);
+    if (!host) return;
+    await updateSettings(withHostMode(await loadSettings(), host, 'off'));
+    await ext.tabs.reload(tabId);
+  }
+}
+
+ext.contextMenus?.onClicked.addListener((info, tab) => void handleMenuClick(info.menuItemId, tab));
 
 async function startPicker(tabId: number, eraser: boolean): Promise<void> {
   await ext.scripting.executeScript({
@@ -250,6 +254,33 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       return validateFilters(msg.text);
     case 'diag:get':
       return diagnostics();
+    case 'site:overview':
+      return trackerOverview(msg.tabId, msg.url);
+    case 'domainrule:choose': {
+      const domain = normalizeHostname(msg.domain);
+      const site = siteKey(msg.site);
+      if (!domain || !site) return { ok: false };
+      const settings = await loadSettings();
+      // One effective choice per domain for this site: clear the site rule and (for "all"
+      // choices and "default") the global rule, then set the chosen one.
+      let rules = setDomainRule(settings.domainRules, domain, site, null);
+      if (msg.choice !== 'block-site' && msg.choice !== 'allow-site') rules = setDomainRule(rules, domain, null, null);
+      if (msg.choice !== 'default') {
+        const [action, scope] = msg.choice.split('-') as ['block' | 'allow', 'site' | 'all'];
+        rules = setDomainRule(rules, domain, scope === 'site' ? site : null, action);
+      }
+      return updateSettings({ ...settings, domainRules: rules });
+    }
+    case 'domainrule:remove': {
+      const settings = await loadSettings();
+      return updateSettings({ ...settings, domainRules: setDomainRule(settings.domainRules, msg.domain, msg.site, null) });
+    }
+    case 'test:menu': {
+      // E2E build only (FEATURES.allowTestHttpLists marks the test build).
+      if (!FEATURES.e2eHooks) return null;
+      await handleMenuClick(msg.menuItemId, await ext.tabs.get(msg.tabId));
+      return { ok: true };
+    }
     case 'subs:get': {
       const settings = await loadSettings();
       const data = await loadSubscriptionData();

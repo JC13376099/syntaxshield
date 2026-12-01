@@ -4,7 +4,8 @@
 
 import { ext } from '../platform/browser';
 import { localize, send, t } from '../shared/i18n';
-import type { SiteInfo } from '../shared/messages';
+import type { DomainChoice, SiteInfo } from '../shared/messages';
+import type { Overview } from '../background/overview';
 import { hostPatterns, modeAtLeast, type Mode } from '../shared/settings';
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -87,6 +88,70 @@ $('picker').addEventListener('click', () => {
     await send({ type: 'picker:start', tabId });
     window.close();
   });
+});
+
+// ---- Tracker overview (S1) with domain rules (M18) ------------------------------------------
+
+const CHOICES: [DomainChoice, string][] = [
+  ['default', 'choiceDefault'], ['block-site', 'choiceBlockSite'], ['block-all', 'choiceBlockAll'],
+  ['allow-site', 'choiceAllowSite'], ['allow-all', 'choiceAllowAll'],
+];
+
+async function renderOverview(): Promise<void> {
+  if (!info?.host) return;
+  const [tab] = await ext.tabs.query({ active: true, currentWindow: true });
+  const forced = Number(new URLSearchParams(location.search).get('tabId'));
+  const target = forced ? await ext.tabs.get(forced) : tab;
+  const o = await send<Overview>({ type: 'site:overview', tabId: target?.id ?? -1, url: target?.url ?? '' });
+  const note = $('overview-note');
+  const list = $('overview-list');
+  if (!o.available) {
+    note.textContent = t('popupOverviewNoAccess');
+    list.replaceChildren();
+    return;
+  }
+  const notes: string[] = [];
+  if (o.domains.length === 0) notes.push(t('popupOverviewEmpty'));
+  if (!o.blockedStatusAvailable) notes.push(t('popupOverviewNoStatus'));
+  if (o.unattributed > 0) notes.push(t('popupUnattributed', String(o.unattributed)));
+  note.textContent = notes.join(' ');
+  list.replaceChildren(
+    ...o.domains.map((d) => {
+      const li = document.createElement('li');
+      const host = document.createElement('span');
+      host.className = 'host';
+      host.textContent = d.host;
+      li.append(host);
+      if (d.blocked !== null) {
+        const st = document.createElement('span');
+        st.className = d.blocked ? 'blocked' : 'muted';
+        st.textContent = d.blocked ? t('popupStatusBlocked') : t('popupStatusNotBlocked');
+        li.append(st);
+      }
+      const select = document.createElement('select');
+      select.setAttribute('aria-label', t('popupRuleFor', d.host));
+      const current: DomainChoice = d.rule ? (`${d.rule.action}-${d.rule.scope}` as DomainChoice) : 'default';
+      for (const [value, key] of CHOICES) {
+        const opt = document.createElement('option');
+        opt.value = value;
+        opt.textContent = t(key);
+        opt.selected = value === current;
+        select.append(opt);
+      }
+      select.addEventListener('change', () => {
+        void send({ type: 'domainrule:choose', domain: d.host, site: o.site, choice: select.value as DomainChoice }).then(() => {
+          $('status').textContent = t('popupReloadHint');
+          return ext.tabs.reload(target!.id!);
+        });
+      });
+      li.append(select);
+      return li;
+    }),
+  );
+}
+
+$('overview').addEventListener('toggle', () => {
+  if (($('overview') as HTMLDetailsElement).open) void renderOverview();
 });
 
 $('settings').addEventListener('click', () => {

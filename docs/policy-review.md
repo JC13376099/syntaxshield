@@ -79,7 +79,7 @@ Unreachable or replaced:
 | **M16** list subscriptions | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Filter text is data; parsing happens in bundled code [CO §1.1]. Edge: explain it in the certification notes. |
 | **M16** scriptlets from subscribed lists | ❓ | 🟡 | 🟡 | 🟡 | 🟡 | **CWS: no explicit rule.** The ban on an "interpreter for remotely fetched commands" might apply [CO F2]. → **Decision D2.** |
 | **M17** context menu | ✅ | ✅ | ✅ | ✅ | ✅ | Firefox: `contextMenus` is an alias of `menus` (desktop only). |
-| **M18** domain rules from tracker overview | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | The overview needs `getMatchedRules` (optional Feedback permission). Firefox lacks it → the overview is hidden; domain rules can still be entered manually in settings. |
+| **M18** domain rules from tracker overview | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Update A29: the overview reads the page's domains via `activeTab`; the blocked status comes from `getMatchedRules` + activeTab (no Feedback permission). Firefox: domains without blocked status; rules can be set. |
 | **M19** enterprise policies | 🟡 | 🟡 | 🟡 | 🟡 | ❌ | Chrome: `HKLM\Software\Policies\Google\Chrome\3rdparty\extensions\<id>\policy`. Edge: same path under `Microsoft\Edge`, but only confirmed by Microsoft Q&A, not official docs [FE §5]. Firefox: `policies.3rdparty.Extensions.<id>` [FE §4]. **Safari has no `storage.managed`**; MDM only controls on/off [SL] → M19 is unavailable on Safari (feature-flagged, documented). |
 | **M20** sync | ✅ | ✅ | 🟡 | ✅ | 🟡 | Opera/Safari sync behavior is untested → it falls back to local storage on errors. |
 | **M21** video / anti-adblock | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | No absolute claims ("100 %") [CO F16]. Store text says "can reduce", never "guaranteed". |
@@ -101,7 +101,7 @@ Unreachable or replaced:
 | contextMenus | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | alarms | ✅ | ✅ | ✅ | ✅ | ✅ | |
 | optional `<all_urls>` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Request per site where possible; justify it in the store form. |
-| optional declarativeNetRequestFeedback | 🟡 | 🟡 | 🟡 | ❌ | 🟡 | Firefox has no `getMatchedRules` → the permission is not declared in the Firefox manifest. |
+| ~~optional declarativeNetRequestFeedback~~ | – | – | – | – | – | **No longer requested** (A29, redundant; Opera O3 / CWS minimum-permission rule). |
 | optional host `filters.syntaxshield.de` | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | |
 | optional host of a subscribed list | 🟡 | 🟡 | 🟡 | 🟡 | 🟡 | Requires optional host permission `https://*/*` declared (subset requested at runtime). |
 
@@ -126,7 +126,7 @@ Unreachable or replaced:
 | D2 | Scriptlets from **subscribed** lists (M16) on CWS | (a) As specified: only catalog scriptlets with plain-string parameters, plus a pre-release inquiry with CWS One Stop Support. (b) Disable list-subscription scriptlets in the Chrome build. (c) Disable them everywhere. | **(a)**; if CWS answers negatively → (b). | R2 (M16) only |
 | D3 | GPL-3.0 vs App Store (FSF/VLC precedent). Own code can carry a GPLv3 §7 additional permission; GPL-only third-party lists (uBO filters) cannot. | (a) Add an App Store exception to our license + ship only lists that are not GPL-only (EasyList via CC-BY-SA option, URLhaus) in the Safari build. (b) Postpone Safari. | **(a)** – decide before R3 (and before accepting outside contributions; the CLA already covers relicensing). | R3 only |
 | D4 | Domain `filters.syntaxshield.de` for M12: does it exist, and who operates it (needed for the privacy policy)? | – | Confirm ownership, or use GitHub Pages under the project account instead. | M12 go-live only |
-| D6 | The ❌ cells are platform gaps, not policy bans: Safari has no `storage.managed` (M19); Firefox has no `getMatchedRules` (S1, Feedback permission). | (a) Accept: the features are hidden on those browsers and documented. (b) Find workarounds (e.g. Safari configuration through the native app). | **(a)** | nothing in R1 |
+| D6 | The ❌ cells are platform gaps, not policy bans: Safari has no `storage.managed` (M19); Firefox has no `getMatchedRules` (S1 blocked status; the overview itself works, A29). | (a) Accept: the features are hidden on those browsers and documented. (b) Find workarounds (e.g. Safari configuration through the native app). | **(a)** | nothing in R1 |
 | D5 | Trademark register search for "SyntaxShield" (DPMA/EUIPO) | – | Do it before the first store submission. | Store submission |
 
 Everything else is ✅ or 🟡 with an adaptation that has been incorporated. Building Release 1 (M1–M14) can proceed. D1 only changes a manifest value.

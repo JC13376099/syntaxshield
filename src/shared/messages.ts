@@ -3,6 +3,9 @@
 
 import type { Mode, Settings } from './settings';
 
+/** Popup choices for a domain in the tracker overview (M18). */
+export type DomainChoice = 'default' | 'block-site' | 'block-all' | 'allow-site' | 'allow-all';
+
 export type Request =
   | { type: 'settings:get' }
   | { type: 'settings:update'; patch: Partial<Settings> }
@@ -15,6 +18,10 @@ export type Request =
   | { type: 'filters:validate'; text: string }
   | { type: 'diag:get' }
   | { type: 'quickfix:check' }
+  | { type: 'test:menu'; menuItemId: string; tabId: number }
+  | { type: 'site:overview'; tabId: number; url: string }
+  | { type: 'domainrule:choose'; domain: string; site: string; choice: DomainChoice }
+  | { type: 'domainrule:remove'; domain: string; site: string | null }
   | { type: 'subs:get' }
   | { type: 'subs:add'; url: string }
   | { type: 'subs:remove'; url: string }

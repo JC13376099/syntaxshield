@@ -44,7 +44,8 @@ export function buildManifest({ target, version, lists }: ManifestInput): Record
     case 'chromium-test':
       manifest.background = { service_worker: 'background.js' };
       manifest.minimum_chrome_version = '121';
-      manifest.optional_permissions = ['declarativeNetRequestFeedback'];
+      // No declarativeNetRequestFeedback: counter and tracker overview use getMatchedRules with
+      // activeTab (popup), so the permission would be redundant (A29).
       if (target === 'chromium-test') {
         // E2E only: host access granted up front because permission prompts cannot be automated.
         manifest.host_permissions = ['<all_urls>'];
@@ -69,7 +70,6 @@ export function buildManifest({ target, version, lists }: ManifestInput): Record
       break;
     case 'safari':
       manifest.background = { service_worker: 'background.js' };
-      manifest.optional_permissions = ['declarativeNetRequestFeedback'];
       break;
   }
   return manifest;

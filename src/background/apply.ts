@@ -12,6 +12,7 @@ import { buildRegistrations, buildSiteOffRules, compileFilterLines, type Compile
 import { conditionKeys, detectFeatures, runtimeLimits } from './features';
 import { getListIndex, loadQuickfixState, saveApplyStatus } from './state';
 import { loadSubscriptionData } from './subscriptions';
+import { buildDomainRules } from '../shared/domain-rules';
 
 export const filterEnv = (): FilterEnv => (BUILD_TARGET === 'firefox' ? 'firefox' : BUILD_TARGET === 'safari' ? 'safari' : 'chromium');
 
@@ -174,11 +175,12 @@ async function applyOnce(settings: Settings): Promise<ApplyStatus> {
   const custom = await compileCustom(settings);
   const quickfix = settings.quickfixEnabled ? await compileQuickfix() : { rules: [] as DnrRule[] };
   const siteRules = buildSiteOffRules(settings);
-  const own = [...siteRules, ...custom.rules, ...quickfix.rules];
+  const domainRules = buildDomainRules(settings.domainRules, await conditionKeys());
+  const own = [...siteRules, ...domainRules, ...custom.rules, ...quickfix.rules];
   const subs = await compileSubscriptions(settings, limits.maxDynamicRules - own.length, limits.maxUnsafeDynamicRules - own.filter(isUnsafeRule).length);
   const all = [...own, ...subs.rules];
   let dynamicRules = all.length;
-  const ranges: RuleRange[] = ['modes', 'custom', 'quickfix', 'subscriptions'];
+  const ranges: RuleRange[] = ['modes', 'domainRules', 'custom', 'quickfix', 'subscriptions'];
   try {
     if (all.length > limits.maxDynamicRules) throw new Error(`dynamic rule limit ${limits.maxDynamicRules} exceeded (${all.length})`);
     await replaceDynamic(ranges, all);

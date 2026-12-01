@@ -95,6 +95,18 @@ function modeSelect(host: string, mode: Mode): HTMLSelectElement {
   return select;
 }
 
+function renderDomainRules(): void {
+  const rules = [...state.settings.domainRules].sort((a, b) => a.domain.localeCompare(b.domain) || (a.site ?? '').localeCompare(b.site ?? ''));
+  const rows = rules.map((r) => {
+    const remove = el('button', { textContent: t('optRemove'), ariaLabel: `${t('optRemove')}: ${r.domain} (${r.site ?? t('optScopeAll')})` });
+    remove.addEventListener('click', () => void send({ type: 'domainrule:remove', domain: r.domain, site: r.site }).then(load));
+    return el('tr', {}, el('td', { textContent: r.domain }), el('td', { textContent: r.site ?? t('optScopeAll') }), el('td', { textContent: t(r.action === 'block' ? 'optActionBlock' : 'optActionAllow') }), el('td', {}, remove));
+  });
+  $('domainrule-table').querySelector('tbody')!.replaceChildren(...rows);
+  $('domainrule-table').hidden = rows.length === 0;
+  $('no-domainrules').hidden = rows.length > 0;
+}
+
 function renderSites(): void {
   const entries = Object.entries(state.settings.hostModes).sort(([a], [b]) => a.localeCompare(b));
   const rows = entries.map(([host, mode]) => {
@@ -199,6 +211,7 @@ async function load(): Promise<void> {
   await renderLists();
   await renderSubscriptions();
   renderSites();
+  renderDomainRules();
   await renderDiagnostics();
   showApplyStatus(state.applyStatus);
 }
