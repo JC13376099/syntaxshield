@@ -33,6 +33,9 @@ jobs:
           E2E_CHANNEL: chromium
   sign-and-publish:
     needs: test
+    # Only after the maintainer created the key pair (docs/quickfix-format.md) and set the
+    # repository variable QUICKFIX_READY=true plus the secrets QUICKFIX_PRIVATE_KEY/_KEY_ID.
+    if: vars.QUICKFIX_READY == 'true'
     runs-on: ubuntu-latest
     environment: quickfix-release
     permissions:

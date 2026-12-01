@@ -49,6 +49,7 @@ Payload:
 3. Workflow `quickfix.yml`: tests → **manual approval** (environment `quickfix-release`) → sign with the
    CI secret `QUICKFIX_PRIVATE_KEY` → publish to GitHub Pages (custom domain `filters.syntaxshield.de`,
    see open decision D4). The workflow re-signs weekly (also needs approval) so the 7-day expiry never lapses.
+   The signing job is skipped until the repository variable `QUICKFIX_READY=true` is set (after the key setup below).
 
 ## Keys
 

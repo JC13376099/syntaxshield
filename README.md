@@ -2,6 +2,7 @@
 
 Ad and tracker blocker for Chrome, Edge, Opera and Firefox, with Safari to follow.
 Manifest V3, declarativeNetRequest only, no telemetry. License: GPL-3.0-or-later.
+Repository: https://github.com/JC13376099/syntaxshield
 
 [English](#english) · [Deutsch](#deutsch)
 
