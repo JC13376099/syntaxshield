@@ -75,3 +75,11 @@ Payload:
 4. ✅ (2026-12-01, run 46663216076) Actions → `quickfix` → Run workflow → approve the deployment.
 5. ✅ (2026-12-01, version 1 verified) Check `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` and, in the extension,
    Settings → Quick fixes → "Jetzt prüfen".
+
+## Failed Pages deploy
+
+If `actions/deploy-pages` fails (e.g. a transient "No artifacts named github-pages"), do **not** use
+*Re-run failed jobs*: the re-run keeps the first attempt's `github-pages` artifact, uploads a second
+one and fails with "Multiple artifacts named github-pages". Start a fresh run instead:
+`gh workflow run quickfix.yml --ref main` (needs the maintainer's approval as usual). Observed 2026-12-01
+(runs 46684099136 → 46685963227).
