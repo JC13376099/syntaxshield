@@ -62,4 +62,16 @@ Payload:
   2. Add the new public key next to the old one and ship an extension update.
   3. Once most users are on the update (≥ 4 weeks), switch the CI secrets to the new key.
   4. Remove the old key in the next extension update.
-- Until a production key exists, `QUICKFIX_PUBLIC_KEYS` is empty and the channel reports "not configured".
+- **Current key:** `k20261201` (created 2026-12-01). The private key exists only as the GitHub secret
+  `QUICKFIX_PRIVATE_KEY`; the local copy was deleted right after the secrets were set. If the secret is
+  lost, generate a new pair and follow the rotation steps (a lost key cannot be recovered).
+- Without any key in `QUICKFIX_PUBLIC_KEYS` the channel reports "not configured".
+
+## Go-live checklist (maintainer)
+
+1. ✅ (checked 2026-12-01) Repository → Settings → Pages → Source: **GitHub Actions**.
+2. ✅ (checked 2026-12-01) Environment `quickfix-release` has required reviewers.
+3. Settings → Secrets and variables → Actions → Variables: `QUICKFIX_READY` = `true`.
+4. Actions → `quickfix` → Run workflow → approve the deployment.
+5. Check `https://jc13376099.github.io/syntaxshield/v1/quickfixes.json` and, in the extension,
+   Settings → Quick fixes → "Jetzt prüfen".

@@ -4,7 +4,8 @@
 // Key rotation (docs/quickfix-format.md): add the new key here and ship an extension update,
 // keep both keys for the transition period, then sign with the new key and remove the old one.
 //
-// EMPTY until the maintainer generates the production key pair with `npm run quickfix:keygen`
-// and stores the private key ONLY as the CI secret QUICKFIX_PRIVATE_KEY. While empty, the
-// channel reports "not configured" and fetches nothing.
-export const QUICKFIX_PUBLIC_KEYS: Readonly<Record<string, string>> = {};
+// Production key generated 2026-12-01 with `npm run quickfix:keygen`. The private key exists ONLY
+// as the GitHub secret QUICKFIX_PRIVATE_KEY (keyId in QUICKFIX_KEY_ID); no other copy is kept.
+export const QUICKFIX_PUBLIC_KEYS: Readonly<Record<string, string>> = {
+  k20261201: 'JXuCdffO6RNQ/oSQJPLhO9lDfYSOy27hQVD7h5ymxqg=',
+};

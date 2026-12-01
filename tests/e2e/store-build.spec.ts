@@ -45,9 +45,11 @@ test('optimal without granted access degrades to basic and reports missing acces
   await expect(page.locator('#url')).toContainText('utm_source=x');
 });
 
-test('settings page shows the welcome card and quick-fix channel as not configured', async ({ extPage }) => {
+test('settings page shows the welcome card; quick-fix channel is configured but off by default (opt-in)', async ({ extPage }) => {
   await extPage.reload();
   await expect(extPage.locator('#welcome')).toBeVisible();
-  await expect(extPage.locator('#qf-unavailable')).toBeVisible();
-  await expect(extPage.locator('#qf-controls')).toBeHidden();
+  await expect(extPage.locator('#qf-unavailable')).toBeHidden();
+  await expect(extPage.locator('#qf-controls')).toBeVisible();
+  await expect(extPage.locator('#qf-enabled')).not.toBeChecked();
+  expect(await extPage.evaluate(async () => (await chrome.permissions.getAll()).origins ?? [])).toEqual([]);
 });
