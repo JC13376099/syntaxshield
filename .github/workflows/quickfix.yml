@@ -25,7 +25,9 @@ jobs:
       - run: npm ci
       - run: npm test
       - run: npm run compile
-      - run: node tools/run.mjs tools/build.ts --target chromium-test
+      - run: |
+          node tools/run.mjs tools/build.ts --target chromium
+          node tools/run.mjs tools/build.ts --target chromium-test
       - run: |
           npx playwright install --with-deps chromium
           npx playwright test

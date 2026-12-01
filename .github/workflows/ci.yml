@@ -30,6 +30,8 @@ jobs:
           rm -rf dist artifacts
           for t in chromium firefox safari; do node tools/run.mjs tools/build.ts --target $t --zip; done
           sha256sum -c first.sha
+          # the check removed dist/ – E2E and benchmark need the test build again
+          node tools/run.mjs tools/build.ts --target chromium-test
       - name: Firefox lint (web-ext, errors fail the build)
         run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
       - name: E2E (Playwright, Chromium with unpacked extension)
