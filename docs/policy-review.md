@@ -37,7 +37,7 @@ Unreachable or replaced:
 
 ## 2. Verified DNR limits (feeds `tools/compiler/limits.json`)
 
-| Limit | Chrome / Edge¹ / Opera¹ | Firefox (128+) | Safari² |
+| Limit | Chrome / Edge¹ / Opera¹ | Firefox (128+; we require 140, A26) | Safari² |
 |---|---|---|---|
 | Static rulesets (declared) | 100 | 100 | 100 |
 | Enabled static rulesets | 50 | **20** | 50 |
@@ -122,7 +122,7 @@ Unreachable or replaced:
 
 | ID | Topic | Options | Recommendation | Blocks |
 |---|---|---|---|---|
-| D1 | Firefox minimum version: SPEC says 128. `data_collection_permissions` needs 140, and Ed25519 needs 129. | (a) Keep 128: older versions ignore the key, and M12 stays hidden below 129. (b) Raise to 140 (current ESR). | **(b) 140**, because ESR 128 is end-of-life and it removes special cases. | Firefox release (R1) |
+| D1 | Firefox minimum version: SPEC says 128. `data_collection_permissions` needs 140, and Ed25519 needs 129. | (a) Keep 128: older versions ignore the key, and M12 stays hidden below 129. (b) Raise to 140 (current ESR). | **(b) 140** – **decided 2026-12-01: 140** (SPEC A26). | – |
 | D2 | Scriptlets from **subscribed** lists (M16) on CWS | (a) As specified: only catalog scriptlets with plain-string parameters, plus a pre-release inquiry with CWS One Stop Support. (b) Disable list-subscription scriptlets in the Chrome build. (c) Disable them everywhere. | **(a)**; if CWS answers negatively → (b). | R2 (M16) only |
 | D3 | GPL-3.0 vs App Store (FSF/VLC precedent). Own code can carry a GPLv3 §7 additional permission; GPL-only third-party lists (uBO filters) cannot. | (a) Add an App Store exception to our license + ship only lists that are not GPL-only (EasyList via CC-BY-SA option, URLhaus) in the Safari build. (b) Postpone Safari. | **(a)** – decide before R3 (and before accepting outside contributions; the CLA already covers relicensing). | R3 only |
 | D4 | Domain `filters.syntaxshield.de` for M12: does it exist, and who operates it (needed for the privacy policy)? | – | Confirm ownership, or use GitHub Pages under the project account instead. | M12 go-live only |

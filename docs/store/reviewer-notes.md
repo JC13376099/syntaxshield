@@ -16,8 +16,8 @@
 - The build output is bundled with esbuild and **not minified** (Opera acceptance criteria).
 - `web-ext lint` shows a `COINMINER_USAGE_DETECTED` warning for `rulesets/easyprivacy.json`. This is a
   false positive: the file contains coin-miner **domains to be blocked** (EasyPrivacy). No mining code exists.
-- The `KEY_FIREFOX_UNSUPPORTED_BY_MIN_VERSION` warnings come from `strict_min_version` 128 with
-  `data_collection_permissions` (open decision D1; older versions ignore the key).
+- `strict_min_version` is 140 (SPEC A26), so `data_collection_permissions` is supported by every
+  supported Firefox version and the linter shows no min-version warnings.
 
 ## Reproducible build (source upload)
 Requirements:

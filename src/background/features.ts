@@ -27,7 +27,7 @@ export async function detectFeatures(): Promise<Features> {
     matchedRules: hasFunction(dnr, 'getMatchedRules'),
     availableStaticRuleCount: hasFunction(dnr, 'getAvailableStaticRuleCount'),
     registerContentScripts: hasFunction(scripting, 'registerContentScripts'),
-    // The ExecutionWorld enum exists where MAIN world is supported (Chrome 102+, Firefox 128+);
+    // The ExecutionWorld enum exists where MAIN world is supported (Chrome 102+, Firefox 128+; we require 140, A26);
     // Safari < 27.2 lacks the enum but accepts the string (see policy-review §2).
     mainWorld: !!(scripting && (scripting.ExecutionWorld as Record<string, string> | undefined)?.MAIN),
     sessionStorage: !!ext.storage.session,

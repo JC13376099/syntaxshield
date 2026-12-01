@@ -14,7 +14,7 @@ Manifest V3, declarativeNetRequest only, no telemetry. License: GPL-3.0-or-later
 - Optional:
   - Microsoft Edge, for local E2E tests on Windows;
   - Playwright Chromium, for E2E on Linux/CI;
-  - Firefox 128+, for manual testing.
+  - Firefox 140+, for manual testing.
 
 ### Setup
 ```
@@ -82,7 +82,7 @@ the Feedback permission. Never publish it.
 - Optional:
   - Microsoft Edge für lokale E2E-Tests unter Windows;
   - Playwright-Chromium für E2E unter Linux/CI;
-  - Firefox 128+ für manuelle Tests.
+  - Firefox 140+ für manuelle Tests.
 
 ### Einrichtung
 ```

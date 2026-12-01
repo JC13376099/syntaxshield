@@ -57,7 +57,7 @@ async function buildTarget(target: BuildTarget): Promise<void> {
   const common = {
     bundle: true,
     format: 'iife' as const,
-    target: ['chrome121', 'firefox128', 'safari16.4'],
+    target: ['chrome121', 'firefox140', 'safari16.4'],
     minify: false,
     sourcemap: false,
     charset: 'utf8' as const,

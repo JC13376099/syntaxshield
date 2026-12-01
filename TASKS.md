@@ -9,7 +9,7 @@
 
 | ID | Decision | Recommendation | Status |
 |---|---|---|---|
-| D1 | Firefox minimum version: 128 or 140 | 140 | open (web-ext lint: 0 errors, 2 warnings on 128) |
+| D1 | Firefox minimum version: 128 or 140 | 140 | **decided 2026-12-01: 140** (A26) |
 | D2 | Scriptlets from subscribed lists on CWS | as specified, plus a written inquiry to CWS | open (R2) |
 | D3 | GPL vs. App Store | App Store exception; only non-GPL-only lists | open (R3) |
 | D4 | Domain/hosting for filters.syntaxshield.de | GitHub Pages with custom domain | open |
@@ -22,7 +22,7 @@
 
 | Item | Built | Tested | Note |
 |---|---|---|---|
-| policy-review.md: matrix of all stores and building blocks, sources with dates | ✅ | n/a | open cells are D1–D6 |
+| policy-review.md: matrix of all stores and building blocks, sources with dates | ✅ | n/a | D1 decided; open cells D2–D6 |
 
 ## Release 1 (Core): M1–M14 (+ M17 early, A23)
 
