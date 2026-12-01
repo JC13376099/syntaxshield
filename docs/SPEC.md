@@ -57,6 +57,19 @@
 - Chunked encoding within quota, revision plus device id against echo/rollback, serialized pushes.
 - On quota errors, local storage stays authoritative and the UI reports it.
 - Toggle "Einstellungen synchronisieren" (default on). |
+| A31 | 2026-12-01 | M21/S2/S3/benchmark | **M21:**
+- Own static rule group `video-antiadblock` (well-known detector scripts). The quick-fix group of the same name is applied first.
+- Detection (top frame, 15 s, only with host access) of prominent overlays with anti-adblock text, or of detector scripts. It only shows a popup hint (raise mode / pause / report) and changes nothing.
+
+**S2:** generic selectors of the opt-in lists Cookie and Annoyances apply from mode Optimal, because the user enabled them explicitly. No auto-clicking (no scriptlets in the list).
+
+**S3:** lowers the mode by one step. The pre-filled issue link contains only the hostname, mode and version. The tracker URL comes from package.json `bugs.url`; without it the link is hidden (D9).
+
+**Benchmark:**
+- 20 generated pages, 15 ms simulated latency, median of 5 runs after a warm-up.
+- Overhead is judged as the sum of the per-page medians.
+- Memory = JS heap of the service worker via CDP (Chromium/Edge only).
+- Popup time = performance mark `ss-ready`. |
 | A25 | 2026-12-01 | Scriptlets (M5) | Static list scriptlets are packaged MAIN-world files per list, registered at document_start (reliable timing). Scriptlets from own filters or quick fixes are injected via `executeScript(world: MAIN, injectImmediately)`, which is best-effort timing. |
 
 ## B. Original requirements (verbatim)

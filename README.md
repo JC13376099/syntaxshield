@@ -56,6 +56,7 @@ node tools/run.mjs tools/build.ts --target chromium-test
 node tools/run.mjs tools/build.ts --target chromium
 npm run test:e2e              # Playwright; Windows uses Edge (E2E_CHANNEL=msedge), CI uses Chromium
 npx web-ext lint --source-dir dist/firefox
+npm run bench                 # performance benchmark (needs dist/chromium-test)
 ```
 `chromium-test` is an E2E-only build: it grants host access up front, adds a test filter list and
 the Feedback permission. Never publish it.
@@ -124,6 +125,7 @@ node tools/run.mjs tools/build.ts --target chromium-test
 node tools/run.mjs tools/build.ts --target chromium
 npm run test:e2e              # Playwright; unter Windows mit Edge, im CI mit Chromium
 npx web-ext lint --source-dir dist/firefox
+npm run bench                 # performance benchmark (needs dist/chromium-test)
 ```
 `chromium-test` ist ein reiner E2E-Build mit vorab erteiltem Website-Zugriff und einer Testliste.
 Er darf nie veröffentlicht werden.

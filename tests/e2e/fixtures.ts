@@ -19,10 +19,22 @@ export interface ProxyServer {
   close: () => Promise<void>;
 }
 
-export async function startProxy(): Promise<ProxyServer> {
+export interface ProxyOptions {
+  /** Artificial response delay (benchmark: simulates network latency). */
+  latencyMs?: number;
+  /** Extra handler; return true when it answered the request. */
+  handler?: (url: URL, res: http.ServerResponse) => boolean;
+}
+
+export async function startProxy(opts: ProxyOptions = {}): Promise<ProxyServer> {
   const requests: string[] = [];
-  const server = http.createServer((req, res) => {
+  const server = http.createServer(async (req, res) => {
     const url = new URL(req.url ?? '/', `http://${req.headers.host}`);
+    if (opts.latencyMs) await new Promise((r) => setTimeout(r, opts.latencyMs));
+    if (opts.handler?.(url, res)) {
+      requests.push(url.href);
+      return;
+    }
     requests.push(url.href);
     // Generated large filter list for the M16 capacity test: n distinct (non-mergeable) rules.
     if (url.pathname === '/generated/big-list.txt') {

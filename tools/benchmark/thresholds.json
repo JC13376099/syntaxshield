@@ -1,0 +1,6 @@
+{
+  "$comment": "SPEC TECHNIK targets. To be agreed with the product owner after the first measurement (open decision D8).",
+  "maxLoadOverheadPercent": 5,
+  "maxIdleMemoryMB": 30,
+  "maxPopupInteractiveMs": 100
+}

@@ -3,7 +3,7 @@
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
 **Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
 **Last session:** 2026-12-01.
-**Next step:** M21 (video/anti-adblock), S2, S3, benchmark. Open R1 items remain (real Firefox/Opera tests, screenshots).
+**Next step:** Release 2 is built in full. Open: decisions D2–D9, real tests in Firefox/Opera, setting up the GitHub remote (workflows/CI), Phase 0 repeat before submission, screenshots. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
@@ -16,7 +16,8 @@
 | D5 | Trademark search for "SyntaxShield" (DPMA/EUIPO) | before submission | open |
 | D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | open |
 | D7 | Review the CLA draft docs/CLA.md (legal review) | – | open |
-| D8 | Benchmark thresholds after the first measurement | – | open (benchmark not built yet) |
+| D8 | Benchmark thresholds after the first measurement | keep as is (measured: −0.8 % / 4.8 MB / 34 ms) | open – confirmation |
+| D9 | Issue tracker URL for "page is broken" (package.json `bugs.url`, GitHub repo) | create the repo, then enter it | open |
 
 ## Phase 0
 
@@ -60,11 +61,11 @@
 | M18 | Domain rules per site/everywhere, from the tracker overview, deletable in settings (topDomains fallback) | ✅ | ✅ unit 4 + E2E 2 |
 | M19 | Enterprise policies (managed_schema, effective settings, lock, admin.md) | ✅ | ✅ unit 3 + E2E 1 (test policy locks settings, lifting restores); real registry/policies.json check: manual, see admin.md |
 | M20 | Sync (chunked, echo/rollback protection, quota fallback, toggle) | ✅ | ✅ unit 5 + E2E 2 (push, remote copy from another device, quota fallback); real second profile with an account: manual |
-| M21 | Video/anti-adblock group (quick-fix order ready) + popup hint (UI ready, detection missing) | ◐ | ☐ |
+| M21 | Video/anti-adblock group (static + quick-fix group first), detection hint with actions, no guarantee | ✅ | ✅ unit 3 + E2E 1 |
 | S1 | Tracker overview in the popup (domains via activeTab, blocked status via getMatchedRules; Firefox without status) | ✅ | ✅ unit + E2E |
-| S2 | Cookie banner list (opt-in list exists) | ◐ | ☐ |
-| S3 | "Page broken" button | ☐ | ☐ |
-| — | Performance benchmark (20 pages, CI) | ☐ | ☐ |
+| S2 | Cookie banner list (opt-in, hide only, from Optimal) | ✅ | ✅ E2E 1 (hidden, no click) |
+| S3 | "Page is broken": mode one step down + pre-filled issue link (hostname only) | ✅ | ✅ unit 2 + E2E 1; issue URL missing (D9) |
+| — | Performance benchmark (20 pages, CI artifact, thresholds) | ✅ | ✅ local Edge 158: overhead −0.8 %, memory 4.8 MB, popup 34 ms (all OK); not yet in CI (no remote) |
 
 ## Release 3 (Safari, after approval): Xcode project via safari-web-extension-packager on macOS, device test of the Safari module
 ## Release 4 (Mobile): M22

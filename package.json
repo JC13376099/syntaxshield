@@ -16,7 +16,8 @@
     "test": "vitest run",
     "test:e2e": "playwright test",
     "lint:firefox": "web-ext lint --source-dir dist/firefox --self-hosted=false",
-    "quickfix:keygen": "node tools/run.mjs tools/quickfix/sign.ts keygen"
+    "quickfix:keygen": "node tools/run.mjs tools/quickfix/sign.ts keygen",
+    "bench": "node tools/run.mjs tools/benchmark/run.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.8.0",

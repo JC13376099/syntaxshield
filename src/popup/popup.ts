@@ -47,6 +47,11 @@ async function refresh(): Promise<void> {
   tabId = tab?.id ?? -1;
   info = await send<SiteInfo>({ type: 'site:get', tabId, url: tab?.url ?? '' });
   render();
+  // Interactive marker for the performance benchmark (popup < 100 ms).
+  if (!document.documentElement.dataset.ready) {
+    performance.mark('ss-ready');
+    document.documentElement.dataset.ready = '1';
+  }
 }
 
 function requestSiteAccess(host: string): Promise<boolean> {
