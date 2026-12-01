@@ -48,8 +48,13 @@ test('"page is broken" lowers the mode one step and offers no automatic report (
   await expect(popup.locator('#broken-result')).toContainText('Optimal');
   const { settings } = await sendMessage<{ settings: { hostModes: Record<string, string> } }>(extPage, { type: 'settings:get' });
   expect(settings.hostModes['news.test']).toBe('optimal');
-  // no issue tracker configured in package.json -> link hidden, nothing is sent
-  await expect(popup.locator('#report-link')).toBeHidden();
+  // pre-filled report link (package.json bugs.url): only offered, nothing is sent automatically
+  const link = popup.locator('#report-link');
+  await expect(link).toBeVisible();
+  const href = new URL((await link.getAttribute('href'))!);
+  expect(href.origin + href.pathname).toBe('https://github.com/JC13376099/syntaxshield/issues/new');
+  expect(href.searchParams.get('title')).toBe('Seite kaputt: news.test');
+  expect(href.searchParams.get('body')).not.toContain('news.html');
   const r = await sendMessage<{ after: string }>(extPage, { type: 'site:broken', tabId, url: 'http://news.test/news.html' });
   expect(r.after).toBe('basic');
 });

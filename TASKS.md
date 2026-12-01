@@ -3,7 +3,7 @@
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
 **Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
 **Last session:** 2026-12-01.
-**Next step:** Release 2 is built in full. Open: decisions D2–D9, real tests in Firefox/Opera, setting up the GitHub remote (workflows/CI), Phase 0 repeat before submission, screenshots. Then Release 3 (Safari) only after approval.
+**Next step:** Release 2 is built in full. Open: decisions D2–D8, real tests in Firefox/Opera, Phase 0 repeat before submission, screenshots. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
@@ -17,7 +17,7 @@
 | D6 | Accept platform gaps (Safari M19, Firefox S1/counter) | accept | open |
 | D7 | Review the CLA draft docs/CLA.md (legal review) | – | open |
 | D8 | Benchmark thresholds after the first measurement | keep as is (measured: −0.8 % / 4.8 MB / 34 ms) | open – confirmation |
-| D9 | Issue tracker URL for "page is broken" (package.json `bugs.url`, GitHub repo) | create the repo, then enter it | open |
+| D9 | Issue tracker URL for "page is broken" | https://github.com/JC13376099/syntaxshield/issues | **done 2026-12-01** |
 
 ## Phase 0
 
@@ -64,7 +64,7 @@
 | M21 | Video/anti-adblock group (static + quick-fix group first), detection hint with actions, no guarantee | ✅ | ✅ unit 3 + E2E 1 |
 | S1 | Tracker overview in the popup (domains via activeTab, blocked status via getMatchedRules; Firefox without status) | ✅ | ✅ unit + E2E |
 | S2 | Cookie banner list (opt-in, hide only, from Optimal) | ✅ | ✅ E2E 1 (hidden, no click) |
-| S3 | "Page is broken": mode one step down + pre-filled issue link (hostname only) | ✅ | ✅ unit 2 + E2E 1; issue URL missing (D9) |
+| S3 | "Page is broken": mode one step down + pre-filled issue link (hostname only) | ✅ | ✅ unit 2 + E2E 1 |
 | — | Performance benchmark (20 pages, CI artifact, thresholds) | ✅ | ✅ local Edge 158: overhead −0.8 %, memory 4.8 MB, popup 34 ms (all OK); not yet in CI (no remote) |
 
 ## Release 3 (Safari, after approval): Xcode project via safari-web-extension-packager on macOS, device test of the Safari module

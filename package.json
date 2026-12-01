@@ -33,5 +33,13 @@
   },
   "allowScripts": {
     "esbuild@0.28.2": true
-  }
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/JC13376099/syntaxshield.git"
+  },
+  "bugs": {
+    "url": "https://github.com/JC13376099/syntaxshield/issues"
+  },
+  "homepage": "https://github.com/JC13376099/syntaxshield"
 }
