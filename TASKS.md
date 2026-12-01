@@ -3,7 +3,7 @@
 **Goal:** SyntaxShield is an MV3 ad and tracker blocker built from one codebase. Release 1.0 targets Chrome, Edge, Opera and Firefox; Safari and mobile follow later.
 **Binding spec:** docs/SPEC.md (amendments A1–A25). **Phase 0:** docs/policy-review.md (review #1, 2026-12-01).
 **Last session:** 2026-12-01.
-**Next step:** Release 2 is built in full. Open: decisions D2–D8, real tests in Firefox/Opera, Phase 0 repeat before submission, screenshots. Then Release 3 (Safari) only after approval.
+**Next step:** Release 2 is built in full. Open: decisions D2–D8, manual checklist (real websites, keyboard pass), Phase 0 repeat before submission, screenshots. Then Release 3 (Safari) only after approval.
 
 ## Open decisions (product owner)
 
@@ -29,7 +29,7 @@
 
 | ID | Item | Built | Tested | Evidence / open |
 |---|---|---|---|---|
-| P | Prototype: DNR limits, permission without host access, MAIN world | ✅ | ✅ Edge 158 | Opera/Firefox: manual (browsers not installed) |
+| P | Prototype: DNR limits, permission without host access, MAIN world | ✅ | ✅ Edge 158, Opera 141 (full E2E 33/33), Chromium CI; Firefox 161 automated smoke 7/7 |
 | M1 | Compiler with report (total/converted/dropped/regex/limits) | ✅ | ✅ unit | `npm run compile`; exit code 1 on a hard breach |
 | M2 | Default lists + opt-in lists | ✅ | ✅ E2E | 17,110 default rules (Firefox, incl. E2E test list), within 30,000 |
 | M3 | Filter modes per host, immediate effect | ✅ | ✅ E2E + unit | |
@@ -45,12 +45,12 @@
 | M13 | Output modules chromium/firefox/safari, one parser | ✅ | ✅ unit | Safari module unverified on a device |
 | M14 | Self-test / diagnostics | ✅ | ✅ E2E | |
 | M17 | Context menu, eraser, pause | ✅ | ✅ E2E (3 tests, via E2E-only hook) | Real right-click menu: manual checklist |
-| — | Firefox build + web-ext lint | ✅ | ✅ lint 0 errors | Firefox E2E/smoke (`web-ext run`) open: Firefox not installed |
+| — | Firefox build + web-ext lint | ✅ | ✅ lint 0 errors; `web-ext run` loads in Firefox 161; automated test pages via WebDriver BiDi (`npm run test:firefox`, also in CI) 7/7 |
 | — | Reproducible build | ✅ | ✅ locally byte-identical | also checked in CI |
 | — | CI: build/test/zip/lint/E2E, weekly lists, quick-fix signing, CLA | ✅ | ✅ GitHub repo JC13376099/syntaxshield: CI green (106 unit, 33 E2E, repro, lint, benchmark +3.3 % / 4.6 MB / 38 ms); scheduled workflows (watcher, lists, early warning) not yet run; quick-fix signing waits for a key (QUICKFIX_READY) |
 | — | Docs: README DE/EN, permissions, privacy draft, store texts, reviewer notes, admin, checklist, THIRD_PARTY_NOTICES, CONTRIBUTING, CLA draft | ✅ | n/a | privacy policy: fill in controller details |
-| — | Repeat Phase 0 before submission + manual checklist Edge/Opera/Firefox | ☐ | ☐ | |
-| — | Screenshots for stores | ☐ | n/a | |
+| — | Repeat Phase 0 before submission + manual keyboard pass / 10 real websites (checklist) | ☐ | ☐ | Opera/Edge/Firefox load and test pages are automated; still manual: real websites, keyboard pass, real right-click menu |
+| — | Screenshots for stores | ✅ | n/a | `docs/store/screenshots/` 4×DE + 4×EN 1280x800 (`node tools/run.mjs tools/screenshots.ts`) |
 
 ## Release 2 (Expansion): M15–M21, S1–S3
 

@@ -17,7 +17,8 @@
     "test:e2e": "playwright test",
     "lint:firefox": "web-ext lint --source-dir dist/firefox --self-hosted=false",
     "quickfix:keygen": "node tools/run.mjs tools/quickfix/sign.ts keygen",
-    "bench": "node tools/run.mjs tools/benchmark/run.ts"
+    "bench": "node tools/run.mjs tools/benchmark/run.ts",
+    "test:firefox": "node tools/run.mjs tests/firefox/smoke.ts"
   },
   "devDependencies": {
     "@anthropic-ai/sdk": "1.8.0",
@@ -26,6 +27,7 @@
     "@types/chrome": "0.3.7",
     "@types/node": "26.6.6",
     "esbuild": "0.28.2",
+    "puppeteer-core": "25.17.0",
     "typescript": "7.0.2",
     "vitest": "5.1.0",
     "web-ext": "10.8.0",

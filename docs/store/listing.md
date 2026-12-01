@@ -57,7 +57,10 @@ See `docs/permissions.md` (table). Copy the column matching the store's language
 - Firefox: `data_collection_permissions.required = ["none"]` in the manifest.
 - Privacy policy URL: project website, generated from `docs/privacy.md` (still to be published, see TASKS).
 
-## Screenshots (to do before submission)
+## Screenshots
+Generated: `docs/store/screenshots/{de,en}-{1-popup,2-lists,3-picker,4-overview}.png` (1280×800, local showcase pages, no third-party brands). Regenerate with `node tools/run.mjs tools/screenshots.ts`.
+
+### Original plan
 1280×800 (Chrome/Edge/Opera), plus AMO in its own sizes:
 1. Popup in modes Basic and Optimal.
 2. Settings – filter lists.

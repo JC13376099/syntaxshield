@@ -2,6 +2,12 @@
 
 Browsers: Edge, Opera, Firefox, Chrome. Safari joins from Release 3.
 
+Already automated (no need to repeat by hand):
+- E2E suite on Edge, Opera and Chromium (CI): steps 2, 5, 10, 11.
+- Firefox: install plus local test pages (`npm run test:firefox`, CI).
+
+Still manual: permission prompts (3, 4), keyboard pass (6), dark mode (7), real right-click menu (8), 10 real websites (9).
+
 | # | Step | Edge | Opera | Firefox | Chrome |
 |---|---|---|---|---|---|
 | 1 | Load unpacked: Edge `edge://extensions` (Developer mode) → `dist/chromium`; Opera `opera://extensions` → `dist/chromium`; Firefox `about:debugging` → *Load Temporary Add-on* → `dist/firefox/manifest.json` | ☐ | ☐ | ☐ | ☐ |

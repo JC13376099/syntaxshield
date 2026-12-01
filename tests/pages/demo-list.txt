@@ -1,0 +1,5 @@
+! Title: Regionale Ergänzungen (Beispiel)
+! SPDX-License-Identifier: GPL-3.0-or-later
+||werbung.example^
+||tracking.example^
+stadtanzeiger.example##.anzeige

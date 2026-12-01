@@ -34,6 +34,10 @@ jobs:
           node tools/run.mjs tools/build.ts --target chromium-test
       - name: Firefox lint (web-ext, errors fail the build)
         run: npx web-ext lint --source-dir dist/firefox --self-hosted=false
+      - name: Firefox stable – automated test pages (WebDriver BiDi, store build)
+        run: |
+          FIREFOX_BIN=$(npx --yes @puppeteer/browsers@3.2.7 install firefox@stable --path "$RUNNER_TEMP/browsers" --format "{{path}}")
+          FIREFOX_BIN="$FIREFOX_BIN" npm run test:firefox
       - name: E2E (Playwright, Chromium with unpacked extension)
         run: |
           npx playwright install --with-deps chromium

@@ -11,7 +11,7 @@ import { QUICKFIX_ORIGIN } from '../shared/quickfix';
 import { MODES, modeAtLeast, type Mode, type Settings } from '../shared/settings';
 import { hasPolicy, type Policy } from '../shared/policy';
 
-interface ListEntry { id: string; rules: number; defaultEnabled: boolean; category: string }
+interface ListEntry { id: string; rules: number; defaultEnabled: boolean; category: string; testOnly?: boolean }
 interface SettingsResponse { settings: Settings; effective: Settings; policy: Policy; lists: ListEntry[]; applyStatus: ApplyStatus | null }
 
 const $ = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -52,7 +52,8 @@ async function renderGeneral(): Promise<void> {
 }
 
 async function renderLists(): Promise<void> {
-  const items = state.lists.map((l) => {
+  // Test-only lists exist only in the E2E build and are never shown.
+  const items = state.lists.filter((l) => !l.testOnly).map((l) => {
     const id = `list-${l.id}`;
     const managed = (state.policy.enforcedLists ?? []).includes(l.id) || (state.policy.blockedLists ?? []).includes(l.id);
     const box = el('input', { type: 'checkbox', id, checked: state.effective.enabledLists.includes(l.id), disabled: managed });
