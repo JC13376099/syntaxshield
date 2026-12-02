@@ -18,6 +18,43 @@ export const filterEnv = (): FilterEnv => (BUILD_TARGET === 'firefox' ? 'firefox
 
 const splitLines = (text: string) => text.split(/\r?\n/);
 
+type RegexCheck = (o: { regex: string; isCaseSensitive?: boolean }) => Promise<{ isSupported: boolean; reason?: string }>;
+const regexVerdicts = new Map<string, boolean>();
+
+/** Asks the browser whether it accepts a regex (Chrome: RE2 with a 2 KB compiled-size limit). */
+export async function isRegexAccepted(regex: string, caseSensitive: boolean): Promise<boolean> {
+  const check = (ext.declarativeNetRequest as unknown as { isRegexSupported?: RegexCheck }).isRegexSupported;
+  if (typeof check !== 'function') return true;
+  const key = `${caseSensitive ? 1 : 0}${regex}`;
+  let ok = regexVerdicts.get(key);
+  if (ok === undefined) {
+    try {
+      // isCaseSensitive defaults to true in the API, while DNR rules default to case-insensitive.
+      ok = (await check.call(ext.declarativeNetRequest, { regex, isCaseSensitive: caseSensitive })).isSupported;
+    } catch {
+      ok = true;
+    }
+    regexVerdicts.set(key, ok);
+  }
+  return ok;
+}
+
+/**
+ * Drops rules whose regexFilter the browser rejects. One such rule makes updateDynamicRules reject
+ * the whole batch, which used to discard all own filters, domain rules, quick fixes and
+ * subscriptions (found 2026-12-02 with `/(https?:\/\/)104\.154\..{100,}/` from EasyList).
+ */
+export async function dropUnsupportedRegex(rules: readonly DnrRule[]): Promise<{ kept: DnrRule[]; rejected: number }> {
+  const kept: DnrRule[] = [];
+  let rejected = 0;
+  for (const r of rules) {
+    const re = r.condition.regexFilter;
+    if (re === undefined || (await isRegexAccepted(re, !!r.condition.isUrlFilterCaseSensitive))) kept.push(r);
+    else rejected++;
+  }
+  return { kept, rejected };
+}
+
 export async function compileCustom(settings: Settings): Promise<CompiledFilters> {
   const limits = await runtimeLimits();
   return compileFilterLines(splitLines(settings.customFilters), filterEnv(), {
@@ -78,13 +115,15 @@ export async function compileSubscriptions(
       }
       kept.push(r);
     }
-    regexLeft -= kept.filter((r) => r.condition.regexFilter).length;
-    rules.push(...kept);
+    const accepted = await dropUnsupportedRegex(kept);
+    regexLeft -= accepted.kept.filter((r) => r.condition.regexFilter).length;
+    rules.push(...accepted.kept);
     nextId += c.rules.length;
-    remaining -= kept.length;
-    // Rules that parsed but cannot be applied here (regex budget, unsupported condition keys).
-    const skipped = c.issues.filter((i) => i.line > 0).length;
-    status[sub.url] = { rules: kept.length, truncated, skipped };
+    remaining -= accepted.kept.length;
+    // Rules that parsed but cannot be applied here (regex budget, unsupported condition keys,
+    // regexes the browser rejects).
+    const skipped = c.issues.filter((i) => i.line > 0).length + accepted.rejected;
+    status[sub.url] = { rules: accepted.kept.length, truncated, skipped };
   }
   return { rules, status };
 }
@@ -174,11 +213,13 @@ async function applyOnce(settings: Settings): Promise<ApplyStatus> {
   const limits = await runtimeLimits();
   await syncStaticRulesets(settings, errors);
 
-  const custom = await compileCustom(settings);
-  const quickfix = settings.quickfixEnabled ? await compileQuickfix() : { rules: [] as DnrRule[] };
+  // Own filters and quick fixes: regexes the browser rejects are left out here (the filter syntax
+  // check reports them), so all other rules still apply.
+  const custom = await dropUnsupportedRegex((await compileCustom(settings)).rules);
+  const quickfix = await dropUnsupportedRegex(settings.quickfixEnabled ? (await compileQuickfix()).rules : []);
   const siteRules = buildSiteOffRules(settings);
   const domainRules = buildDomainRules(settings.domainRules, await conditionKeys());
-  const own = [...siteRules, ...domainRules, ...custom.rules, ...quickfix.rules];
+  const own = [...siteRules, ...domainRules, ...custom.kept, ...quickfix.kept];
   const subs = await compileSubscriptions(settings, limits.maxDynamicRules - own.length, limits.maxUnsafeDynamicRules - own.filter(isUnsafeRule).length);
   const all = [...own, ...subs.rules];
   let dynamicRules = all.length;

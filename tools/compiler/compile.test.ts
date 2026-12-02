@@ -1,5 +1,7 @@
 // SPDX-License-Identifier: GPL-3.0-or-later
 import { describe, expect, it } from 'vitest';
+import fs from 'node:fs';
+import { regexKey } from '../../src/shared/filters/dnr';
 import { compileAll } from './compile';
 import { OUTPUT_MODULES } from './outputs';
 import limitsJson from './limits.json';
@@ -38,6 +40,24 @@ describe('compiler report and limits', () => {
     const b = compileAll(sources, OUTPUT_MODULES.chromium, tiny).report.lists.find((l) => l.id === 'b')!;
     expect(b.regexRules).toBe(1);
     expect(b.droppedByReason['regex rule limit reached']).toBe(1);
+  });
+
+  it('leaves out regexes the target rejects (Chromium 2 KB regex memory limit) and reports them', () => {
+    const base = OUTPUT_MODULES.chromium;
+    const module = { ...base, dnrOptions: (l: TargetLimits) => ({ ...base.dnrOptions(l), rejectedRegex: new Set([regexKey('c+', false)]) }) };
+    const b = compileAll(sources, module, limits.chromium!).report.lists.find((l) => l.id === 'b')!;
+    expect(b.regexRules).toBe(1);
+    expect(b.droppedByReason['regex exceeds the browser regex memory limit']).toBe(1);
+    // case sensitivity is part of the key: a case-sensitive verdict does not drop the default rule
+    const csOnly = { ...base, dnrOptions: (l: TargetLimits) => ({ ...base.dnrOptions(l), rejectedRegex: new Set([regexKey('c+', true)]) }) };
+    expect(compileAll(sources, csOnly, limits.chromium!).report.lists.find((l) => l.id === 'b')!.regexRules).toBe(2);
+  });
+
+  it('the checked-in rejected-regex list is well formed and used by the Chromium module only', () => {
+    const data = JSON.parse(fs.readFileSync('tools/compiler/regex-rejected.json', 'utf8')) as { chromium: { regex: string; caseSensitive: boolean }[] };
+    expect(data.chromium.every((e) => typeof e.regex === 'string' && typeof e.caseSensitive === 'boolean')).toBe(true);
+    expect(OUTPUT_MODULES.chromium.dnrOptions(limits.chromium!).rejectedRegex?.size).toBe(data.chromium.length);
+    expect(OUTPUT_MODULES.firefox.dnrOptions(limits.firefox!).rejectedRegex).toBeUndefined();
   });
 
   it('shares one parser across all output modules', () => {

@@ -38,6 +38,11 @@ export interface DnrTargetOptions {
   conditionKeys: ReadonlySet<string>;
   /** Max regex rules for this batch (static: per ruleset, dynamic: total). */
   maxRegexRules: number;
+  /**
+   * Regexes the target rejects (Chromium: compiled size above 2 KB), as `regexKey()` strings.
+   * Static builds read them from tools/compiler/regex-rejected.json (tools/check-regex.ts).
+   */
+  rejectedRegex?: ReadonlySet<string>;
   /** Max requestDomains entries per merged rule. */
   maxDomainsPerRule?: number;
   /** Condition key renames for targets using other names (e.g. Safari: initiatorDomains -> domains). */
@@ -47,6 +52,9 @@ export interface DnrTargetOptions {
   /** Added to every priority (used for user rules that must outrank list rules). */
   priorityOffset?: number;
 }
+
+/** Key of a regex in DnrTargetOptions.rejectedRegex (case sensitivity changes RE2's size). */
+export const regexKey = (regex: string, caseSensitive: boolean): string => `${caseSensitive ? 'cs' : 'ci'}:${regex}`;
 
 export interface DnrConversion {
   rules: DnrRule[];
@@ -165,6 +173,10 @@ export function toDnrRules(filters: readonly NetworkFilter[], opts: DnrTargetOpt
         if (f.matchCase) condition.isUrlFilterCaseSensitive = true;
         break;
       case 'regex':
+        if (opts.rejectedRegex?.has(regexKey(f.pattern.value, f.matchCase))) {
+          dropped.push({ kind: 'unsupported', raw: f.raw, reason: 'regex exceeds the browser regex memory limit' });
+          continue;
+        }
         if (regexCount >= opts.maxRegexRules) {
           dropped.push({ kind: 'unsupported', raw: f.raw, reason: 'regex rule limit reached' });
           continue;

@@ -8,7 +8,7 @@ import type { Diagnostics, Request, SiteInfo, ValidationIssue } from '../shared/
 import { inRange } from '../shared/rule-ids';
 import { hostPatterns, resolveMode, sanitizeSettings, siteKey, withHostMode, type Mode, type Settings } from '../shared/settings';
 import { buildReportUrl } from '../shared/report';
-import { applyAll } from './apply';
+import { applyAll, isRegexAccepted } from './apply';
 import { injectCosmetic, injectSelector } from './cosmetic';
 import { trackerOverview } from './overview';
 import { loadSyncState, pullSync, pushSync } from './sync';
@@ -213,12 +213,17 @@ async function diagnostics(): Promise<Diagnostics> {
   };
 }
 
-function validateFilters(text: string): ValidationIssue[] {
+async function validateFilters(text: string): Promise<ValidationIssue[]> {
   const issues: ValidationIssue[] = [];
-  text.split(/\r?\n/).forEach((line, i) => {
+  const lines = text.split(/\r?\n/);
+  for (let i = 0; i < lines.length; i++) {
+    const line = lines[i]!;
     const r = parseFilter(line);
     if (r?.kind === 'unsupported') issues.push({ line: i + 1, text: line.trim(), reason: r.reason });
-  });
+    else if (r?.kind === 'network' && r.pattern.type === 'regex' && !(await isRegexAccepted(r.pattern.value, r.matchCase))) {
+      issues.push({ line: i + 1, text: line.trim(), reason: 'regex too complex for this browser (regex memory limit); the rule is skipped' });
+    }
+  }
   return issues;
 }
 

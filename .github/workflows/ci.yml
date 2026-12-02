@@ -44,6 +44,10 @@ jobs:
           npx playwright test
         env:
           E2E_CHANNEL: chromium
+      - name: No regex rule that Chromium rejects (2 KB regex memory limit)
+        run: node tools/run.mjs tools/check-regex.ts --check
+        env:
+          E2E_CHANNEL: chromium
       - name: Performance benchmark (20 pages, median of 5; report only – decision D8)
         run: node tools/run.mjs tools/benchmark/run.ts --report-only
         env:

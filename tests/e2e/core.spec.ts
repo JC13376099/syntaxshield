@@ -143,6 +143,29 @@ test.describe('scriptlets in the MAIN world (M5)', () => {
 });
 
 test.describe('own filters (M10/M11)', () => {
+  test('a regex the browser rejects is reported and skipped; all other dynamic rules still apply', async ({ context, mock: proxy, extPage }) => {
+    // Regression 2026-12-02: this EasyList regex exceeds Chromium's 2 KB regex memory limit, and one
+    // such rule made updateDynamicRules reject the whole batch (own filters, domain rules,
+    // quick fixes and subscriptions were all lost).
+    const bad = '/(https?:\\/\\/)104\\.154\\..{100,}/';
+    const issues = await sendMessage<{ line: number; reason: string }[]>(extPage, { type: 'filters:validate', text: `||cdn.test^\n${bad}` });
+    expect(issues).toHaveLength(1);
+    expect(issues[0]!.line).toBe(2);
+    expect(issues[0]!.reason).toContain('regex');
+    const status = await sendMessage<{ ok: boolean; errors: string[] }>(extPage, { type: 'settings:update', patch: { customFilters: `${bad}\n||cdn.test^` } });
+    expect(status.errors).toEqual([]);
+    expect(status.ok).toBe(true);
+    const page = await context.newPage();
+    await page.goto(NEWS);
+    await page.evaluate(() => {
+      const s = document.createElement('img');
+      s.src = 'http://cdn.test/pixel.gif';
+      document.body.append(s);
+    });
+    await page.waitForTimeout(300);
+    expect(blockedRequest(proxy.requests, 'cdn.test')).toBe(true);
+  });
+
   test('custom network filter blocks, syntax check reports bad lines', async ({ context, mock: proxy, extPage }) => {
     const issues = await sendMessage<{ line: number; reason: string }[]>(extPage, {
       type: 'filters:validate',

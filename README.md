@@ -33,7 +33,9 @@ node tools/run.mjs tools/build.ts --target safari          # input for safari-we
 - Output: `dist/<target>/` (unpacked) and `artifacts/syntaxshield-<target>-<version>.zip`.
 - The compile step prints a report: total, converted and dropped filters (with reasons), regex count,
   and whether limits are respected. A hard limit breach fails the build.
-- To refresh the filter lists: `npm run lists:fetch`. The download is data only.
+- To refresh the filter lists: `npm run lists:fetch`. The download is data only. Afterwards run
+  `npm run compile`, build `--target chromium` and `node tools/run.mjs tools/check-regex.ts --update`
+  (records regexes Chromium rejects – 2 KB regex memory limit – so the compiler leaves them out), then compile again.
 
 ### Install unpacked
 - **Chrome / Edge / Opera:** open `chrome://extensions` / `edge://extensions` / `opera://extensions`, turn on Developer mode, choose *Load unpacked*, select `dist/chromium`.
@@ -108,7 +110,9 @@ node tools/run.mjs tools/build.ts --target safari          # Eingabe für safari
 ```
 - Ergebnis: `dist/<ziel>/` (entpackt) und `artifacts/syntaxshield-<ziel>-<version>.zip`.
 - Der Compile-Schritt gibt einen Bericht aus: Filter gesamt, konvertiert, verworfen (mit Grund), Anzahl der Regex-Regeln und ob die Limits eingehalten sind. Überschreitet ein hartes Limit, schlägt der Build fehl.
-- Filterlisten aktualisieren: `npm run lists:fetch` (lädt nur Daten).
+- Filterlisten aktualisieren: `npm run lists:fetch` (lädt nur Daten). Danach `npm run compile`, `--target chromium`
+  bauen und `node tools/run.mjs tools/check-regex.ts --update` ausführen (erfasst Regexes, die Chromium wegen
+  der 2-KB-Speichergrenze ablehnt, damit der Compiler sie weglässt), dann erneut kompilieren.
 
 ### Entpackt installieren
 - **Chrome / Edge / Opera:** `chrome://extensions` / `edge://extensions` / `opera://extensions` öffnen, Entwicklermodus einschalten, *Entpackte Erweiterung laden* wählen, `dist/chromium` auswählen.

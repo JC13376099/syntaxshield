@@ -19,13 +19,21 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm run lists:fetch
+      - run: npx playwright install --with-deps chromium
+      - name: Refresh the list of regexes Chromium rejects (2 KB regex memory limit)
+        run: |
+          npm run compile
+          node tools/run.mjs tools/build.ts --target chromium
+          node tools/run.mjs tools/check-regex.ts --update
+        env:
+          E2E_CHANNEL: chromium
       - run: npm run compile
       - run: npm test
       - run: |
           for t in chromium chromium-test firefox safari; do node tools/run.mjs tools/build.ts --target $t --zip; done
       - run: |
-          npx playwright install --with-deps chromium
           npx playwright test
+          node tools/run.mjs tools/check-regex.ts --check
         env:
           E2E_CHANNEL: chromium
       - name: Commit list snapshot and create draft release
@@ -34,7 +42,7 @@ jobs:
         run: |
           git config user.name "syntaxshield-bot"
           git config user.email "syntaxshield-bot@users.noreply.github.com"
-          git add filters/sources
+          git add filters/sources tools/compiler/regex-rejected.json
           if git diff --cached --quiet; then echo "no list changes"; exit 0; fi
           git commit -m "Weekly filter list update"
           git push
