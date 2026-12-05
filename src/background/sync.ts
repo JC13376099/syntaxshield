@@ -70,6 +70,8 @@ async function pushNow(): Promise<void> {
 export async function pullSync(): Promise<boolean> {
   const local = await loadUserSettings();
   if (!(await syncAllowed(local))) return false;
+  // Locked by policy (M19): settings from other devices must not change this one either.
+  if ((await loadPolicy()).lockSettings) return false;
   const state = await loadSyncState();
   try {
     const items = await ext.storage.sync.get(null);

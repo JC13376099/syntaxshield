@@ -76,3 +76,22 @@ test('capacity limit is reported cleanly instead of failing', async ({ extPage }
   await extPage.reload();
   await expect(extPage.locator('#sub-items [role="alert"]')).toContainText(String(sub!.active.truncated));
 });
+
+test('full extension storage: the list stays subscribed with a clear error, nothing else breaks', async ({ extPage }) => {
+  // Chrome allows 10 MB in storage.local; a large real list takes 2–4 MB. Measure what the test list
+  // needs, then fill the storage so that only half of that is left.
+  await sendMessage(extPage, { type: 'subs:add', url: LIST });
+  const need = await extPage.evaluate(() => chrome.storage.local.getBytesInUse('subscriptionData'));
+  await sendMessage(extPage, { type: 'subs:remove', url: LIST });
+  const free = await extPage.evaluate(async () => chrome.storage.local.QUOTA_BYTES - (await chrome.storage.local.getBytesInUse(null)));
+  await extPage.evaluate((n) => chrome.storage.local.set({ 'test:filler': 'x'.repeat(n) }), free - Math.floor(need / 2));
+  expect(await sendMessage(extPage, { type: 'subs:add', url: LIST })).toEqual({ ok: false, reason: 'storage' });
+  const [sub] = await sendMessage<SubView[]>(extPage, { type: 'subs:get' });
+  expect(sub).toMatchObject({ url: LIST, error: 'not enough extension storage for this list' });
+  await extPage.reload();
+  await expect(extPage.locator('#sub-items')).toContainText(/Speicherplatz|storage/);
+  // after freeing space the extension works normally again
+  await extPage.evaluate(() => chrome.storage.local.remove('test:filler'));
+  const status = await sendMessage<{ ok: boolean }>(extPage, { type: 'settings:update', patch: { customFilters: '||after-full.test^' } });
+  expect(status.ok).toBe(true);
+});

@@ -12,6 +12,7 @@ export type Request =
   | { type: 'settings:import'; data: unknown }
   | { type: 'site:get'; tabId: number; url: string }
   | { type: 'site:setMode'; host: string; mode: Mode; tabId?: number }
+  | { type: 'site:clearMode'; host: string }
   | { type: 'cosmetic:ready' }
   | { type: 'picker:start'; tabId: number; eraser?: boolean }
   | { type: 'picker:save'; selector: string }
@@ -19,6 +20,7 @@ export type Request =
   | { type: 'diag:get' }
   | { type: 'quickfix:check' }
   | { type: 'test:menu'; menuItemId: string; tabId: number }
+  | { type: 'test:alarm'; name: string }
   | { type: 'site:overview'; tabId: number; url: string }
   | { type: 'domainrule:choose'; domain: string; site: string; choice: DomainChoice }
   | { type: 'domainrule:remove'; domain: string; site: string | null }

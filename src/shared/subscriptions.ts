@@ -7,6 +7,8 @@ import { parseList, type FilterEnv } from './filters/parser';
 
 export const MAX_SUBSCRIPTIONS = 20;
 export const MAX_LIST_BYTES = 5 * 1024 * 1024;
+/** Error stored for a list whose data does not fit into the extension storage (Chrome: 10 MB). */
+export const STORAGE_FULL = 'not enough extension storage for this list';
 export const REFRESH_INTERVAL_MS = 24 * 3600 * 1000;
 
 export interface Subscription {

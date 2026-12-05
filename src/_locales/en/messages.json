@@ -383,6 +383,9 @@
   "optSubsFetchError": {
     "message": "The list could not be downloaded."
   },
+  "optSubsStorageFull": {
+    "message": "Not enough storage for this list. Remove another subscribed list."
+  },
   "optSubsEnabled": {
     "message": "List enabled"
   },

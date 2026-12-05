@@ -383,6 +383,9 @@
   "optSubsFetchError": {
     "message": "Die Liste konnte nicht geladen werden."
   },
+  "optSubsStorageFull": {
+    "message": "Nicht genug Speicherplatz für diese Liste. Entferne eine andere abonnierte Liste."
+  },
   "optSubsEnabled": {
     "message": "Liste aktiv"
   },

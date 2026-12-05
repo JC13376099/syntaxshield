@@ -9,9 +9,10 @@ import type { CosmeticFilter, ScriptletFilter } from '../shared/filters/types';
 import { FEATURES } from '../shared/features';
 import {
   analyzeList, checkListUrl, MAX_LIST_BYTES, needsRefresh, type SubscriptionData,
+  STORAGE_FULL,
 } from '../shared/subscriptions';
 import { filterEnv } from './apply';
-import { loadSettings } from './state';
+import { loadSettings, loadUserSettings } from './state';
 
 export const SUBSCRIPTIONS_ALARM = 'subscriptions';
 const DATA_KEY = 'subscriptionData';
@@ -26,27 +27,62 @@ export async function loadSubscriptionData(): Promise<Record<string, StoredSubsc
   return (r[DATA_KEY] as Record<string, StoredSubscription> | undefined) ?? {};
 }
 
-async function saveSubscriptionData(all: Record<string, StoredSubscription>): Promise<void> {
-  await ext.storage.local.set({ [DATA_KEY]: all });
+let writes: Promise<unknown> = Promise.resolve();
+
+/**
+ * Read-modify-write of the stored list data, serialized: a download takes up to 30 s, and two
+ * refreshes (alarm + newly added list) must not overwrite each other's entry.
+ */
+function updateSubscriptionData(change: (all: Record<string, StoredSubscription>) => boolean | void): Promise<void> {
+  const run = async () => {
+    const all = await loadSubscriptionData();
+    if (change(all) !== false) await ext.storage.local.set({ [DATA_KEY]: all });
+  };
+  const next = writes.then(run, run);
+  writes = next.catch(() => undefined);
+  return next;
 }
 
 export async function removeSubscriptionData(url: string): Promise<void> {
-  const all = await loadSubscriptionData();
-  delete all[url];
-  await saveSubscriptionData(all);
+  await updateSubscriptionData((all) => {
+    delete all[url];
+  });
 }
 
 /** Drops stored data of lists that are no longer subscribed. */
 export async function pruneSubscriptionData(urls: readonly string[]): Promise<void> {
-  const all = await loadSubscriptionData();
-  let changed = false;
-  for (const u of Object.keys(all)) {
-    if (!urls.includes(u)) {
-      delete all[u];
-      changed = true;
+  await updateSubscriptionData((all) => {
+    let changed = false;
+    for (const u of Object.keys(all)) {
+      if (!urls.includes(u)) {
+        delete all[u];
+        changed = true;
+      }
     }
+    return changed;
+  });
+}
+
+/**
+ * Stores one list's data, unless the list was unsubscribed while it was downloading. Returns false
+ * when the storage quota (Chrome: 10 MB for storage.local; a large list takes 2–4 MB) is exceeded:
+ * the list is then kept without rules and with an error the settings page shows.
+ */
+async function storeOne(url: string, entry: StoredSubscription): Promise<boolean> {
+  const subscribed = (await loadUserSettings()).subscriptions.some((s) => s.url === url);
+  try {
+    await updateSubscriptionData((all) => {
+      if (!subscribed) return false;
+      all[url] = entry;
+    });
+    return true;
+  } catch {
+    await updateSubscriptionData((all) => {
+      if (!subscribed) return false;
+      all[url] = { ...entry, lines: [], report: null, cosmetic: null, scriptlets: null, error: STORAGE_FULL };
+    }).catch(() => undefined);
+    return false;
   }
-  if (changed) await saveSubscriptionData(all);
 }
 
 async function download(url: string): Promise<string> {
@@ -88,25 +124,26 @@ function buildData(url: string, text: string, now: Date): StoredSubscription {
 
 /**
  * Fetches one list now if allowed (never fetched, or last fetch ≥ 24 h ago).
- * Returns 'updated', 'not-due' or 'error'.
+ * Returns 'updated', 'not-due', 'error' (download failed) or 'storage' (does not fit, see storeOne).
  */
-export async function refreshSubscription(url: string, now = new Date()): Promise<'updated' | 'not-due' | 'error'> {
+export async function refreshSubscription(url: string, now = new Date()): Promise<'updated' | 'not-due' | 'error' | 'storage'> {
   const all = await loadSubscriptionData();
   const prev = all[url];
   if (!needsRefresh(prev, now.getTime())) return 'not-due';
+  let entry: StoredSubscription;
+  let result: 'updated' | 'error';
   try {
-    all[url] = buildData(url, await download(url), now);
-    await saveSubscriptionData(all);
-    return 'updated';
+    entry = buildData(url, await download(url), now);
+    result = 'updated';
   } catch (e) {
     // Keep the previous rules; record the attempt so the daily limit also holds for failures.
-    all[url] = {
+    entry = {
       url, fetchedAt: now.toISOString(), lines: prev?.lines ?? [], report: prev?.report ?? null,
       cosmetic: prev?.cosmetic ?? null, scriptlets: prev?.scriptlets ?? null, error: (e as Error).message,
     };
-    await saveSubscriptionData(all);
-    return 'error';
+    result = 'error';
   }
+  return (await storeOne(url, entry)) ? result : 'storage';
 }
 
 /** Alarm handler: refresh every enabled subscription that is due. */

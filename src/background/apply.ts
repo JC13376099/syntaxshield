@@ -197,15 +197,32 @@ export function applyAll(settings: () => Promise<Settings>): Promise<ApplyStatus
     return applying;
   }
   applying = (async () => {
-    let status: ApplyStatus;
-    do {
-      pending = false;
-      status = await applyOnce(await settings());
-    } while (pending);
-    applying = null;
-    return status;
+    try {
+      let status: ApplyStatus;
+      do {
+        pending = false;
+        status = await applyOnce(await settings());
+      } while (pending);
+      return status;
+    } finally {
+      // Also after an error (e.g. storage quota), so the next call applies again instead of
+      // returning this rejected promise forever.
+      applying = null;
+    }
   })();
   return applying;
+}
+
+/**
+ * True when quick-fix rules are still installed although the signed file has expired. The daily
+ * check only re-applies when a newer file arrives, so without this an expired (or no longer
+ * published) fix would keep blocking until the next settings change or browser start.
+ */
+export async function quickfixRulesExpired(): Promise<boolean> {
+  const state = await loadQuickfixState();
+  if (state.expires !== null && Date.parse(state.expires) > Date.now()) return false;
+  const rules = await ext.declarativeNetRequest.getDynamicRules();
+  return rules.some((r) => inRange(r.id, 'quickfix'));
 }
 
 async function applyOnce(settings: Settings): Promise<ApplyStatus> {

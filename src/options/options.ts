@@ -3,7 +3,7 @@
 
 import { ext } from '../platform/browser';
 import { FEATURES } from '../shared/features';
-import { checkListUrl, type ListReport } from '../shared/subscriptions';
+import { checkListUrl, STORAGE_FULL, type ListReport } from '../shared/subscriptions';
 import { normalizeHostname } from '../shared/filters/parser';
 import { localize, send, t } from '../shared/i18n';
 import type { ApplyStatus, Diagnostics, ValidationIssue } from '../shared/messages';
@@ -36,6 +36,16 @@ function showApplyStatus(status: ApplyStatus | null): void {
 
 async function update(patch: Partial<Settings>): Promise<void> {
   const status = await send<ApplyStatus>({ type: 'settings:update', patch });
+  await load();
+  showApplyStatus(status);
+}
+
+/**
+ * Per-site changes go through site messages that change only this host, so a mode set meanwhile
+ * in the popup or context menu is not overwritten with this page's older copy of all hosts.
+ */
+async function setSiteMode(host: string, mode: Mode | null): Promise<void> {
+  const status = await send<ApplyStatus>(mode === null ? { type: 'site:clearMode', host } : { type: 'site:setMode', host, mode });
   await load();
   showApplyStatus(status);
 }
@@ -96,7 +106,7 @@ function modeSelect(host: string, mode: Mode): HTMLSelectElement {
     const gate = modeAtLeast(next, 'optimal')
       ? ext.permissions.request({ origins: [`*://${host}/*`, `*://*.${host}/*`] }).catch(() => false)
       : Promise.resolve(true);
-    void gate.then(() => update({ hostModes: { ...state.settings.hostModes, [host]: next } }));
+    void gate.then(() => setSiteMode(host, next));
   });
   return select;
 }
@@ -118,9 +128,7 @@ function renderSites(): void {
   const rows = entries.map(([host, mode]) => {
     const remove = el('button', { textContent: t('optRemove'), ariaLabel: `${t('optRemove')}: ${host}` });
     remove.addEventListener('click', () => {
-      const hostModes = { ...state.settings.hostModes };
-      delete hostModes[host];
-      void update({ hostModes });
+      void setSiteMode(host, null);
     });
     return el('tr', {}, el('td', { textContent: host }), el('td', {}, modeSelect(host, mode)), el('td', {}, remove));
   });
@@ -189,7 +197,7 @@ async function renderSubscriptions(): Promise<void> {
     const refresh = el('button', { textContent: t('optSubsRefresh'), ariaLabel: `${t('optSubsRefresh')}: ${s.title ?? s.url}` });
     refresh.addEventListener('click', () => {
       void send<{ result: string }>({ type: 'subs:refresh', url: s.url }).then(async (r) => {
-        $('sub-status').textContent = r.result === 'not-due' ? t('optSubsNotDue', fmtDate(s.nextRefresh)) : r.result === 'error' ? t('optSubsFetchError') : t('optSaved');
+        $('sub-status').textContent = r.result === 'not-due' ? t('optSubsNotDue', fmtDate(s.nextRefresh)) : r.result === 'error' ? t('optSubsFetchError') : r.result === 'storage' ? t('optSubsStorageFull') : t('optSaved');
         await load();
       });
     });
@@ -202,7 +210,7 @@ async function renderSubscriptions(): Promise<void> {
     ];
     if (s.active.truncated > 0) lines.push(el('div', { className: 'warn', role: 'alert', textContent: t('optSubsCapacityExceeded', String(s.active.truncated)) }));
     if (s.active.skipped) lines.push(el('div', { className: 'warn', textContent: t('optSubsSkipped', String(s.active.skipped)) }));
-    if (s.error) lines.push(el('div', { className: 'warn', textContent: `${t('optSubsFetchError')} (${s.error})` }));
+    if (s.error) lines.push(el('div', { className: 'warn', textContent: s.error === STORAGE_FULL ? t('optSubsStorageFull') : `${t('optSubsFetchError')} (${s.error})` }));
     if (s.report) lines.push(subReport(s.report));
     return el('li', {}, ...lines);
   });
@@ -307,7 +315,7 @@ $('add-exception').addEventListener('submit', (e) => {
   $('exception-error').textContent = '';
   input.removeAttribute('aria-invalid');
   input.value = '';
-  void update({ hostModes: { ...state.settings.hostModes, [host]: 'off' } });
+  void setSiteMode(host, 'off');
 });
 
 $('qf-enabled').addEventListener('change', () => {
@@ -341,7 +349,7 @@ $('add-sub').addEventListener('submit', (e) => {
       }
       $('sub-status').textContent = t('optSubsLoading');
       const r = await send<{ ok: boolean; reason?: string }>({ type: 'subs:add', url: check.url });
-      const msgKey: Record<string, string> = { duplicate: 'optSubsDuplicate', 'too-many': 'optSubsTooMany', fetch: 'optSubsFetchError', permission: 'optSubsPermissionDenied', https: 'optSubsHttpsOnly' };
+      const msgKey: Record<string, string> = { duplicate: 'optSubsDuplicate', 'too-many': 'optSubsTooMany', fetch: 'optSubsFetchError', permission: 'optSubsPermissionDenied', https: 'optSubsHttpsOnly', storage: 'optSubsStorageFull' };
       $('sub-status').textContent = r.ok ? t('optSubsAdded') : t(msgKey[r.reason ?? ''] ?? 'optSubsInvalid');
       if (r.ok) input.value = '';
       await load();

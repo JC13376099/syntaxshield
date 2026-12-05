@@ -8,14 +8,14 @@ import type { Diagnostics, Request, SiteInfo, ValidationIssue } from '../shared/
 import { inRange } from '../shared/rule-ids';
 import { hostPatterns, resolveMode, sanitizeSettings, siteKey, withHostMode, type Mode, type Settings } from '../shared/settings';
 import { buildReportUrl } from '../shared/report';
-import { applyAll, isRegexAccepted } from './apply';
+import { applyAll, isRegexAccepted, quickfixRulesExpired } from './apply';
 import { injectCosmetic, injectSelector } from './cosmetic';
 import { trackerOverview } from './overview';
 import { loadSyncState, pullSync, pushSync } from './sync';
 import { normalizeHostname } from '../shared/filters/parser';
 import { setDomainRule } from '../shared/domain-rules';
 import { availableStaticRules, conditionKeys, detectFeatures, runtimeLimits } from './features';
-import { checkQuickfix, QUICKFIX_ALARM, quickfixConfigured, scheduleQuickfix } from './quickfix';
+import { checkQuickfix, QUICKFIX_ALARM, QUICKFIX_EXPIRY_ALARM, quickfixConfigured, scheduleQuickfix } from './quickfix';
 import { FEATURES } from '../shared/features';
 import { checkListUrl, MAX_SUBSCRIPTIONS, nextRefresh } from '../shared/subscriptions';
 import {
@@ -79,10 +79,17 @@ ext.storage.onChanged.addListener((changes, area) => {
 });
 ext.permissions.onRemoved.addListener(() => void apply());
 
-ext.alarms.onAlarm.addListener((alarm) => {
-  if (alarm.name === QUICKFIX_ALARM) void checkQuickfix().then((changed) => (changed ? apply() : undefined));
-  if (alarm.name === SUBSCRIPTIONS_ALARM) void refreshDueSubscriptions().then((changed) => (changed ? apply() : undefined));
-});
+async function onAlarm(name: string): Promise<void> {
+  // The expiry alarm drops expired quick-fix rules on time; the periodic alarms re-check it as a
+  // safety net.
+  const applyIf = async (changed: boolean) => {
+    if (changed || (await quickfixRulesExpired())) await apply();
+  };
+  if (name === QUICKFIX_ALARM) await applyIf(await checkQuickfix());
+  if (name === SUBSCRIPTIONS_ALARM) await applyIf(await refreshDueSubscriptions());
+  if (name === QUICKFIX_EXPIRY_ALARM) await applyIf(false);
+}
+ext.alarms.onAlarm.addListener((alarm) => void onAlarm(alarm.name));
 
 // ------------------------------------------------------------------------------------------
 // Context menu (M17)
@@ -232,9 +239,11 @@ async function validateFilters(text: string): Promise<ValidationIssue[]> {
 
 /** Messages that change settings; rejected while an enterprise policy locks settings (M19). */
 const WRITE_MESSAGES = new Set<Request['type']>([
-  'settings:update', 'settings:import', 'site:setMode', 'picker:save', 'subs:add', 'subs:remove', 'subs:toggle',
+  'settings:update', 'settings:import', 'site:setMode', 'site:clearMode', 'picker:save', 'subs:add', 'subs:remove', 'subs:toggle',
   'domainrule:choose', 'domainrule:remove',
 ]);
+
+const CONTENT_SCRIPT_MESSAGES = new Set<Request['type']>(['cosmetic:ready', 'antiadblock:detected', 'picker:save']);
 
 async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promise<unknown> {
   if (WRITE_MESSAGES.has(msg.type) && (await loadPolicy()).lockSettings) return { ok: false, error: 'locked' };
@@ -261,6 +270,12 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       const status = await updateSettings(settings);
       if (msg.tabId !== undefined) await ext.tabs.reload(msg.tabId).catch(() => undefined);
       return status;
+    }
+    case 'site:clearMode': {
+      const settings = await loadUserSettings();
+      const hostModes = { ...settings.hostModes };
+      delete hostModes[msg.host];
+      return updateSettings({ ...settings, hostModes });
     }
     case 'cosmetic:ready': {
       if (sender.tab?.id === undefined || sender.frameId === undefined || !sender.url) return null;
@@ -315,6 +330,11 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       // E2E build only (FEATURES.allowTestHttpLists marks the test build).
       if (!FEATURES.e2eHooks) return null;
       await handleMenuClick(msg.menuItemId, await ext.tabs.get(msg.tabId));
+      return { ok: true };
+    }
+    case 'test:alarm': {
+      if (!FEATURES.e2eHooks) return null;
+      await onAlarm(msg.name);
       return { ok: true };
     }
     case 'antiadblock:detected':
@@ -372,7 +392,7 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       await saveSettings({ ...settings, subscriptions: [...settings.subscriptions, { url: check.url, enabled: true }] });
       const result = await refreshSubscription(check.url);
       await updateSettings(await loadUserSettings());
-      return { ok: result === 'updated', reason: result === 'error' ? 'fetch' : undefined };
+      return { ok: result === 'updated', reason: result === 'error' ? 'fetch' : result === 'storage' ? 'storage' : undefined };
     }
     case 'subs:remove': {
       const settings = await loadUserSettings();
@@ -385,7 +405,9 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
       return { ok: true };
     }
     case 'subs:refresh': {
-      // Manual refresh still obeys the at-most-once-per-day rule (SPEC M16).
+      // Manual refresh still obeys the at-most-once-per-day rule (SPEC M16), and only for a list that
+      // is subscribed and allowed by policy.
+      if (!(await loadSettings()).subscriptions.some((s) => s.url === msg.url)) return { result: 'error' };
       const result = await refreshSubscription(msg.url);
       if (result === 'updated') await apply();
       return { result };
@@ -403,6 +425,10 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
 ext.runtime.onMessage.addListener((msg: Request, sender, sendResponse) => {
   // Only accept messages from our own extension contexts.
   if (sender.id !== ext.runtime.id) return false;
+  // Content scripts run inside web pages and may only send their own few messages; everything
+  // else (settings, imports, subscriptions) must come from an extension page (hardening).
+  const fromExtensionPage = !sender.tab || (sender.url ?? '').startsWith(ext.runtime.getURL(''));
+  if (!fromExtensionPage && !CONTENT_SCRIPT_MESSAGES.has(msg.type)) return false;
   handle(msg, sender).then(sendResponse, (e: Error) => sendResponse({ error: e.message }));
   return true;
 });

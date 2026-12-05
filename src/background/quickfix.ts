@@ -9,6 +9,8 @@ import { detectFeatures } from './features';
 import { loadQuickfixState, loadSettings, saveQuickfixState } from './state';
 
 export const QUICKFIX_ALARM = 'quickfix';
+/** One-shot alarm at the expiry time of the installed file, so expired rules are dropped on time. */
+export const QUICKFIX_EXPIRY_ALARM = 'quickfix-expiry';
 const DAY_MS = 24 * 3600 * 1000;
 
 export const quickfixConfigured = (): boolean => Object.keys(QUICKFIX_PUBLIC_KEYS).length > 0;
@@ -61,6 +63,7 @@ export async function checkQuickfix(force = false): Promise<boolean> {
       lastCheck: now.toISOString(),
       lastError: null,
     });
+    ext.alarms.create(QUICKFIX_EXPIRY_ALARM, { when: Date.parse(p.expires) + 1000 });
     return true;
   } catch (e) {
     await saveQuickfixState({ ...state, lastCheck: now.toISOString(), lastError: (e as Error).message });
