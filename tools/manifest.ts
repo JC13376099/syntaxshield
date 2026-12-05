@@ -70,7 +70,7 @@ export function buildManifest({ target, version, versionName, firefoxUpdateUrl, 
           id: 'syntaxshield@syntaxshield.de',
           strict_min_version: '140.0',
           data_collection_permissions: { required: ['none'] },
-          // Unlisted beta: Firefox fetches updates from our updates.json (docs/store/firefox-beta.md).
+          // Unlisted beta: Firefox fetches updates from our updates.json (docs/store/beta-submission.md).
           ...(firefoxUpdateUrl ? { update_url: firefoxUpdateUrl } : {}),
         },
         // Firefox for Android supports data_collection_permissions from 142 (M22, A26).

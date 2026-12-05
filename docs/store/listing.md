@@ -1,4 +1,4 @@
-# Store listing texts (DE/EN) – Release 1
+# Store listing texts (DE/EN) – beta 0.9.0 and Release 1
 
 Rules applied (policy-review A19):
 - No absolute claims ("100 %", "all ads").
@@ -23,6 +23,7 @@ schnell, und deine Seitenaufrufe verlassen das Gerät nicht.
 • Blendet leere Werbeflächen aus und entfernt Tracking-Parameter wie utm_* aus Links (Modus Optimal)
 • Element-Picker: störende Elemente per Klick dauerhaft ausblenden
 • Eigene Filter, Ausnahmeliste, Import/Export der Einstellungen
+• Weitere Filterlisten per Adresse abonnieren; Einstellungen optional per Browser-Synchronisation
 • Filterlisten: EasyList, EasyPrivacy, EasyList Germany und weitere (abschaltbar)
 • Keine Telemetrie, kein bezahltes Whitelisting, keine Werbung
 • Oberfläche auf Deutsch und Englisch, bedienbar per Tastatur
@@ -40,6 +41,7 @@ never leaves your device.
 • Hides empty ad slots and strips tracking parameters such as utm_* from links (Optimal mode)
 • Element picker: hide annoying elements permanently with a click
 • Your own filters, exception list, settings import/export
+• Subscribe to more filter lists by address; optional settings sync via the browser
 • Filter lists: EasyList, EasyPrivacy, EasyList Germany and more (can be turned off)
 • No telemetry, no paid whitelisting, no ads
 • German and English interface, fully keyboard accessible

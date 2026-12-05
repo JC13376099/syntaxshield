@@ -3,7 +3,7 @@
 //
 //   node tools/run.mjs tools/firefox-release.ts --xpi path/to/signed.xpi
 //
-// Steps (docs/store/firefox-beta.md): AMO "On your own" signs the package -> download the signed
+// Steps (docs/store/beta-submission.md): AMO "On your own" signs the package -> download the signed
 // .xpi -> run this tool -> attach the .xpi to the GitHub release v<version> -> commit site/ ->
 // the Pages workflow publishes updates.json (with the maintainer's approval).
 // The version and add-on ID are read from the signed package itself, so the entry always matches it.

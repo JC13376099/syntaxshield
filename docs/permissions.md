@@ -8,7 +8,7 @@ owner's approval (SPEC rule 5).
 
 | Permission | Used by | Justification (EN) | Begründung (DE) |
 |---|---|---|---|
-| `declarativeNetRequest` | M1, M2, M6, M8, M11, M12, M18 | Blocks ads and trackers with declarative rules evaluated by the browser; the extension never sees request contents. Cannot be optional (Chrome). | Blockiert Werbung und Tracker über deklarative Regeln, die der Browser selbst auswertet; die Erweiterung sieht keine Anfrageinhalte. |
+| `declarativeNetRequest` | M1, M2, M6, M8, M11, M12, M18 | Blocks ads and trackers with declarative rules evaluated by the browser; the extension never sees request contents. | Blockiert Werbung und Tracker über deklarative Regeln, die der Browser selbst auswertet; die Erweiterung sieht keine Anfrageinhalte. |
 | `storage` | all | Stores settings, per-site filter modes, own filters and exceptions locally (and small settings via sync). | Speichert Einstellungen, Filtermodi pro Website, eigene Filter und Ausnahmen lokal (kleine Einstellungen per Sync). |
 | `activeTab` | M7, M9, popup counter | Temporary access to the current tab after the user clicks the toolbar button: start the element picker, read the blocked-request count for this tab. | Zeitweiser Zugriff auf den aktuellen Tab nach Klick auf das Symbol: Element-Picker starten, Zähler für diesen Tab lesen. |
 | `scripting` | M4, M5, M9, M17 | Injects the bundled cosmetic-filter CSS, the bundled scriptlets and the element picker. No remote code. | Fügt das mitgelieferte CSS für kosmetische Filter, die mitgelieferten Scriptlets und den Element-Picker ein. Kein nachgeladener Code. |
