@@ -150,7 +150,12 @@ async function renderOverview(): Promise<void> {
       }
       select.disabled = info?.locked === true;
       select.addEventListener('change', () => {
-        void send({ type: 'domainrule:choose', domain: d.host, site: o.site, choice: select.value as DomainChoice }).then(() => {
+        void send<{ ok?: boolean; reason?: string }>({ type: 'domainrule:choose', domain: d.host, site: o.site, choice: select.value as DomainChoice }).then((r) => {
+          if (r?.ok === false && r.reason === 'limit') {
+            select.value = current;
+            $('status').textContent = t('popupDomainRuleLimit');
+            return;
+          }
           $('status').textContent = t('popupReloadHint');
           return ext.tabs.reload(target!.id!);
         });

@@ -198,12 +198,17 @@ export function applyAll(settings: () => Promise<Settings>): Promise<ApplyStatus
   }
   applying = (async () => {
     try {
-      let status: ApplyStatus;
+      let status: ApplyStatus | undefined;
       do {
         pending = false;
-        status = await applyOnce(await settings());
+        try {
+          status = await applyOnce(await settings());
+        } catch (e) {
+          // A change arrived meanwhile: apply it instead of failing (and losing) it.
+          if (!pending) throw e;
+        }
       } while (pending);
-      return status;
+      return status!;
     } finally {
       // Also after an error (e.g. storage quota), so the next call applies again instead of
       // returning this rejected promise forever.

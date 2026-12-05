@@ -13,7 +13,7 @@ import { injectCosmetic, injectSelector } from './cosmetic';
 import { trackerOverview } from './overview';
 import { loadSyncState, pullSync, pushSync } from './sync';
 import { normalizeHostname } from '../shared/filters/parser';
-import { setDomainRule } from '../shared/domain-rules';
+import { MAX_DOMAIN_RULES, setDomainRule } from '../shared/domain-rules';
 import { availableStaticRules, conditionKeys, detectFeatures, runtimeLimits } from './features';
 import { checkQuickfix, QUICKFIX_ALARM, QUICKFIX_EXPIRY_ALARM, quickfixConfigured, scheduleQuickfix } from './quickfix';
 import { FEATURES } from '../shared/features';
@@ -320,6 +320,8 @@ async function handle(msg: Request, sender: chrome.runtime.MessageSender): Promi
         const [action, scope] = msg.choice.split('-') as ['block' | 'allow', 'site' | 'all'];
         rules = setDomainRule(rules, domain, scope === 'site' ? site : null, action);
       }
+      // Settings keep at most MAX_DOMAIN_RULES; a new rule beyond that would be dropped silently.
+      if (rules.length > MAX_DOMAIN_RULES) return { ok: false, reason: 'limit' };
       return updateSettings({ ...settings, domainRules: rules });
     }
     case 'domainrule:remove': {

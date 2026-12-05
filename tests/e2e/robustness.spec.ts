@@ -2,7 +2,8 @@
 // Regression tests from the code review of 2026-12-05:
 // - expired quick-fix network rules are removed by the alarm, not only at the next settings change;
 // - a settings lock (M19) also blocks settings arriving via sync (M20);
-// - the settings page changes only the site it is asked to, not a stale copy of all sites.
+// - the settings page changes only the site it is asked to, not a stale copy of all sites;
+// - a domain rule beyond the limit is refused with a message instead of being dropped.
 import { expect } from '@playwright/test';
 import { makeTest, sendMessage } from './fixtures';
 
@@ -49,4 +50,18 @@ test('settings page: adding an exception keeps a site mode set elsewhere meanwhi
   await extPage.locator('#exception-host').press('Enter');
   await expect.poll(async () => (await sendMessage<{ settings: { hostModes: Record<string, string> } }>(extPage, { type: 'settings:get' })).settings.hostModes)
     .toEqual({ 'elsewhere.test': 'off', 'here.test': 'off' });
+});
+
+test('domain rules: a new rule beyond the limit is refused, not dropped silently (M18)', async ({ extPage }) => {
+  const domainRules = Array.from({ length: 1000 }, (_, i) => ({ domain: `d${i}.example`, site: null, action: 'block' }));
+  await sendMessage(extPage, { type: 'settings:update', patch: { domainRules } });
+  const count = async () => (await sendMessage<{ settings: { domainRules: unknown[] } }>(extPage, { type: 'settings:get' })).settings.domainRules.length;
+  expect(await count()).toBe(1000);
+  expect(await sendMessage(extPage, { type: 'domainrule:choose', domain: 'new.example', site: 'news.test', choice: 'block-all' }))
+    .toEqual({ ok: false, reason: 'limit' });
+  expect(await count()).toBe(1000);
+  // Changing an existing rule stays possible at the limit.
+  const r = await sendMessage<{ ok: boolean }>(extPage, { type: 'domainrule:choose', domain: 'd5.example', site: 'news.test', choice: 'allow-all' });
+  expect(r.ok).toBe(true);
+  expect(await count()).toBe(1000);
 });

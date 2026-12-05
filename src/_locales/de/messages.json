@@ -59,6 +59,9 @@
   "popupGrantAccess": {
     "message": "Zugriff erlauben"
   },
+  "popupDomainRuleLimit": {
+    "message": "Zu viele Domain-Regeln (höchstens 1000). Entferne zuerst Regeln in den Einstellungen unter „Websites und Ausnahmen“."
+  },
   "popupReloadHint": {
     "message": "Änderung gespeichert. Die Seite wird neu geladen."
   },
