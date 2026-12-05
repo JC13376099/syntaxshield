@@ -24,7 +24,7 @@ Legend: **✅** allowed · **🟡** allowed with condition · **❌** not allowe
 | Opera MV2/MV3 | https://blogs.opera.com/news/2025/09/mv2-extensions-opera/ | 2026-12-01 |
 | Edge developer policies | https://learn.microsoft.com/en-us/legal/microsoft-edge/extensions/developer-policies | 2026-12-01 |
 | Edge publishing (Partner Center privacy page) | https://learn.microsoft.com/en-us/microsoft-edge/extensions/publish/publish-extension | 2026-12-01 (#2) |
-| Chrome on-click default (proposed) | https://chromestatus.com/feature/5107498989256704 (read via `/api/v0/features/…`) | 2026-12-01 (#2) |
+| Chrome on-click default (proposed) | https://chromestatus.com/feature/5107498989256704 (read via `/api/v0/features/…`) | 2026-12-01 (#2); rechecked 2026-12-05: unchanged (Proposed, no milestone, entry last updated 2026-11-26) |
 | Chrome `browser.*` namespace | https://developer.chrome.com/docs/extensions/develop/concepts/browser-namespace | 2026-12-01 (#2) |
 | AMO add-on policies (live since 2026-12-01; the former preview URL now returns 404) | https://extensionworkshop.com/documentation/publish/add-on-policies/ | 2026-12-01 |
 | MDN declarativeNetRequest | https://developer.mozilla.org/en-US/docs/Mozilla/Add-ons/WebExtensions/API/declarativeNetRequest | 2026-12-01 |
