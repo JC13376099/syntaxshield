@@ -23,7 +23,7 @@
     "test:firefox": "node tools/run.mjs tests/firefox/smoke.ts"
   },
   "devDependencies": {
-    "@anthropic-ai/sdk": "1.8.0",
+    "@anthropic-ai/sdk": "1.17.0",
     "@axe-core/playwright": "4.14.1",
     "@playwright/test": "1.65.2",
     "@types/chrome": "0.3.9",
