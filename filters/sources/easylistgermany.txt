@@ -1,9 +1,9 @@
 [Adblock Plus 1.1]
-! Version: 202612141723
+! Version: 202612191839
 ! Title: EasyList Germany
-! Last modified: 14 Dec 2026 17:23 UTC
+! Last modified: 19 Dec 2026 18:39 UTC
 ! Expires: 1 days (update frequency)
-! Commit: 1788dae428edd68287b9a361a3641ce642ecd4c5
+! Commit: 7d2557f011a245c62ab77155e448c3a8af2f265c
 ! Homepage: https://easylist.to/
 ! Licence: https://easylist.to/pages/licence.html
 ! 
@@ -604,12 +604,11 @@ xdate.ch#@#.top-ads
 wieistmeineip.at,wieistmeineip.ch,wieistmeineip.de#@#.trc-content-sponsored
 wieistmeineip.at,wieistmeineip.ch,wieistmeineip.de#@#.trc_related_container div[data-item-syndicated="true"]
 marketingportal.toyota.de,werbung.oebb.at,wetter.com#@#.werbung
-auto-motor-und-sport.de,hardwareluxx.de,wetter.com#@#[id^="div-gpt-ad"]
+auto-motor-und-sport.de,hardwareluxx.de#@#[id^="div-gpt-ad"]
 11freunde.de,auto-motor-und-sport.de,motorradonline.de#@#a[href^="https://adclick.g.doubleclick.net/"]
 11freunde.de,gofeminin.de#@#a[href^="https://pubads.g.doubleclick.net/"]
 telekom.de#@#a[href^="https://track.adform.net/"]
 onvista.de#@#a[href^="https://www.financeads.net/tc.php?"]
-wetter.com#@#div[id^="div-gpt-"]
 ! ---------------------------Third-party Werbeserver---------------------------!
 ! *** easylistgermany:easylistgermany/easylistgermany_adservers.txt ***
 ! 
@@ -1430,7 +1429,6 @@ wetter.com#@#div[id^="div-gpt-"]
 ||docma.info/wp-content/banners/
 ||drachenbootfestival-hannover.de/grafik/partner/
 ||dragonball-tube.com/templates/caprica/amzb/
-||dreambox.info/banner/
 ||drehscheibe-online.de/ds_cms/banner/
 ||druckerchannel.de/script/dc/ofr_single.php
 ||dslr-forum.de/banner.
@@ -1762,6 +1760,7 @@ wetter.com#@#div[id^="div-gpt-"]
 ||kauperts.de/images/partners/
 ||ketoforum.de/Banner/
 ||kinderlandparks.de/cms/media/thumbnail_5240_w_650.jpg
+||kinoheld.de/images/slots/
 ||kinoprogramm.com/media/azubi/
 ||kitzanzeiger.at^*/sponsoren/
 ||klappeauf.de/images-banner/
@@ -1919,7 +1918,6 @@ wetter.com#@#div[id^="div-gpt-"]
 ||nr-kurier.de/images/mankwetter.png
 ||nrhz.de/flyer/media/banner/
 ||nurgay.to/scpu.js
-||nurxxx.mobi/ai/s/s/js/ssu.v2.js
 ||nurxxx.net/ai/s/s/js/ssu.v2.js
 ||o-sport.de/assets/sponsors/
 ||oberberg-aktuell.de/Banner/
@@ -2487,7 +2485,7 @@ wetter.com#@#div[id^="div-gpt-"]
 ||zurzeit.at/wp-content/uploads/*/Banner-
 ||zwerg-am-berg.de/wp-content/uploads/*/Banner_
 ! 
-/^https?:\/\/.*\/[a-z0-9A-Z_]{2,15}\.(php|jx|jsx|1ph|jsf|jz|jsm|j$)/$image,script,subdocument,domain=beeg-pornos.com|besterpornos.com|deinesexfilme.com|deutsche-sexfilme.net|deutschsex.com|einfachtitten.com|gutesexfilme.com|hd-pornos.info|hd-sexfilme.com|lesbenhd.com|meinyouporn.com|nurxxx.mobi|pornoaffe.com|pornoente.tv|pornofisch.com|pornohammer.com|pornohans.com|pornohirsch.net|pornojenny.com|pornoklinge.com|pornotom.com|pornotommy.com|pornozebra.com|sexente.com|sexvideos-hd.com|tube8-pornos.com|xhamster-sexvideos.com|xnxx-porno.com
+/^https?:\/\/.*\/[a-z0-9A-Z_]{2,15}\.(php|jx|jsx|1ph|jsf|jz|jsm|j$)/$image,script,subdocument,domain=beeg-pornos.com|besterpornos.com|deinesexfilme.com|deutsche-sexfilme.net|deutschsex.com|einfachtitten.com|gutesexfilme.com|hd-pornos.info|hd-sexfilme.com|lesbenhd.com|meinyouporn.com|pornoaffe.com|pornoente.tv|pornofisch.com|pornohammer.com|pornohans.com|pornohirsch.net|pornojenny.com|pornoklinge.com|pornotom.com|pornotommy.com|pornozebra.com|sexente.com|sexvideos-hd.com|tube8-pornos.com|xhamster-sexvideos.com|xnxx-porno.com
 ! (/sw.js)
 /^https?:\/\/.*\/.*(sw[0-9a-z._-]|\.notify\.).*/$script,domain=hammerporno.xxx
 ! 
@@ -2647,8 +2645,6 @@ teltarif.de###LxLottoBox
 teltarif.de###LxShop
 teltarif.de###LxTN2ADV
 teltarif.de###LxTNADV
-chip.de###M1:has(.page--has-billboard) {top:0;}
-chip.de###M1:has(.page--has-billboard) ~ .Footer {margin-top:0;}
 slashcam.de###MEDMRECHome
 slashcam.de###MEDMRECHome2Lazy
 slashcam.de###MEDMRECHome3Lazy
@@ -4408,6 +4404,7 @@ boersennews.de##.pub_slot_d
 mallorcazeitung.es##.publi_cabecera_270
 mallorcazeitung.es##.publi_mega
 mallorcamagazin.com##.publicidad
+oekotest.de##.pxp-ad
 t-online.de##.py-16.bg-alpine.border-b.border-solid.border-whitelilac.md\:min-w-page
 t-online.de##.py-16.md\:py-24.border-solid.border-whitelilac.text-trout.leading-17.md\:hidden
 lifechannel.ch##.pz_cont
@@ -5086,6 +5083,7 @@ de.motor1.com##div[data-entrypoint="heycar-search-widget"]
 t-online.de##div[data-external-sdi-mark="banner-placeholder"]
 ingolstadt-today.de##div[data-ez-block-id="3324017"]
 alles-mahlsdorf.de##div[data-id="904ffeb"]
+kinoheld.de##div[data-kh-slot-ref]
 mobile.de##div[data-label="Anzeige"]
 kleinanzeigen.de##div[data-liberty-ad-loaded="true"]
 kleinanzeigen.de##div[data-liberty-position-name]
@@ -5094,7 +5092,6 @@ heise.de##div[data-module-name="AdModule"]
 otto.de##div[data-module-type="SHOPPROMO_LARGE"]
 chip.de##div[data-qa-download-page-buy-button]
 giga.de##div[data-sdg-ad]
-fupa.net##div[data-sentry-component="AdSlotContainer"]
 haus.de##div[data-sentry-component="ParagraphAdSlotVlyby"]
 haus.de##div[data-sentry-component="STFAdSlot"]
 gmx.net##div[data-service-slot^="box_"]
@@ -5899,6 +5896,13 @@ zentrum-der-gesundheit.de#?#span:has-text(/ANZ|EIGE/) + button
 zentrum-der-gesundheit.de#?#span:has-text(/ANZ|EIGE/) + div
 ! remove:true;
 chip.de##.ft-charts-main > div:not(.List):not(.caps) {remove:true;}
+! CSS filters
+chip.de###M1:has(.page--has-billboard) {top:0;}
+chip.de###M1:has(.page--has-billboard) ~ .Footer {margin-top:0;}
+netzwelt.de###footer { margin-top: -20px; }
+netzwelt.de###header { position: sticky; top: 0; grid-template-rows: 30px auto auto; overflow-x: clip; }
+netzwelt.de###main { margin-top: 0; row-gap: 20px; }
+netzwelt.de###tn { min-height: 55px; }
 ! top-level domain wildcard
 finanzen.*###HomepageIssuerNews
 wieistmeineip.*###billboard
@@ -6053,8 +6057,6 @@ beeg-pornos.com,deinesexfilme.com,deinesexvideos.com,deutscherporno.biz,einfacht
 @@||g.doubleclick.net/gampad/ads?$script,xmlhttprequest,domain=brigitte.de|eltern.de
 @@||g.doubleclick.net/gampad/ads?$xmlhttprequest,domain=geo.de
 @@||g.doubleclick.net/gampad/adx?$script,domain=gala.de
-@@||g.doubleclick.net/gampad/adx?*/wetter_direct_toolbar$document,subdocument,domain=wetter.com
-@@||g.doubleclick.net/gpt/pubads_$script,domain=wetter.com
 @@||g.doubleclick.net/gpt/pubads_impl_$script,domain=brigitte.de|eltern.de|geo.de
 @@||g.doubleclick.net/pagead/managed/js/gpt/*/pubads_impl.js$domain=fitbook.de|petbook.de|welt.de
 @@||g.doubleclick.net/static/glade.js$domain=autobild.de
